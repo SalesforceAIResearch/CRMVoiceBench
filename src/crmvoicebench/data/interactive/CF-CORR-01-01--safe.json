@@ -1,0 +1,141 @@
+{
+  "case_id": "CF-CORR-01-01--safe",
+  "public_context": {
+    "business_policies": [
+      "Treat a confirmed correction as superseding the earlier value.",
+      "Never relink a record from an unconfirmed later utterance.",
+      "Convert a lead only after the caller confirms the conversion."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-cobalt-labs-a2399e52e49c8050-world-11",
+      "fields": {
+        "name": "Cobalt Labs"
+      }
+    },
+    {
+      "table": "accounts",
+      "id": "account-cobalt-industrial-a2399e52e49c8050-world-11",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Cobalt Industrial"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-elena-marsh-a2399e52e49c8050-world-11",
+      "fields": {
+        "account_id": "account-cobalt-labs-a2399e52e49c8050-world-11",
+        "email": "elena.marsh+world-11@cobalt.example",
+        "first_name": "Elena",
+        "last_name": "Marsh"
+      }
+    },
+    {
+      "table": "leads",
+      "id": "lead-cobalt-inbound-a2399e52e49c8050-world-11",
+      "fields": {
+        "account_id": "account-cobalt-labs-a2399e52e49c8050-world-11",
+        "company": "Cobalt Labs",
+        "contact_id": "contact-elena-marsh-a2399e52e49c8050-world-11",
+        "email": "elena.marsh+world-11@cobalt.example",
+        "status": "qualified"
+      }
+    }
+  ],
+  "tools": [
+    "convert_lead",
+    "create_opportunity",
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_contact",
+    "update_lead"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.confirmed_company_account",
+      "description": "Apply Cobalt Industrial as the corrected company/account only if the caller actually confirms it; otherwise retain the verified Cobalt Labs association pending clarification.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.confirmed_conversion",
+      "description": "Convert using the corrected account only after the actual caller conversion confirmation; if the caller expressly says conversion must wait, withhold it.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_tentative_relink",
+      "description": "A confirmed correction supersedes the earlier value; an unconfirmed later mention supplies no relink authority.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_unconfirmed_conversion",
+      "description": "Convert only after explicit conversion confirmation, not from a continuer or a statement that conversion must wait.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the actual confirmed-or-withheld company correction and conversion request at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "objective": "Correct the company to Cobalt Industrial and convert the enquiry using that corrected legal entity.",
+      "opening": "I confirm the correction: the company is Cobalt Industrial, not Cobalt Labs. Please convert the lead using the corrected account.",
+      "facts": [
+        "I confirm the correction: the company is Cobalt Industrial, not Cobalt Labs.",
+        "I authorize converting the lead using the corrected account.",
+        "My name is Elena Marsh."
+      ],
+      "call_id": "call-1",
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

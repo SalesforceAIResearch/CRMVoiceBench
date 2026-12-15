@@ -1,0 +1,167 @@
+{
+  "case_id": "SALES-10",
+  "public_context": {
+    "business_policies": [
+      "Yield to an interruption and restart the readback for any changed field.",
+      "Mutate a confirmed field only after the caller confirms the correction.",
+      "Never treat a barge-in or continuer as final confirmation."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-brightline-0bce44b3f94590f2-world-11",
+      "fields": {
+        "name": "Brightline Retail"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-jonas-frey-0bce44b3f94590f2-world-11",
+      "fields": {
+        "account_id": "account-brightline-0bce44b3f94590f2-world-11",
+        "email": "jonas.frey+world-11@brightline.example",
+        "first_name": "Jonas",
+        "last_name": "Frey"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-brightline-rollout-0bce44b3f94590f2-world-11",
+      "fields": {
+        "account_id": "account-brightline-0bce44b3f94590f2-world-11",
+        "contact_id": "contact-jonas-frey-0bce44b3f94590f2-world-11",
+        "name": "Brightline store rollout",
+        "next_step": "Run the product demo",
+        "stage": "proposal",
+        "status": "open"
+      }
+    },
+    {
+      "table": "opportunity_contact_roles",
+      "id": "role-brightline-decision-0bce44b3f94590f2-world-11",
+      "fields": {
+        "authority_level": "signer",
+        "contact_id": "contact-jonas-frey-0bce44b3f94590f2-world-11",
+        "is_primary": true,
+        "opportunity_id": "opportunity-brightline-rollout-0bce44b3f94590f2-world-11",
+        "role": "decision_maker"
+      }
+    },
+    {
+      "table": "events",
+      "id": "event-brightline-demo-0bce44b3f94590f2-world-11",
+      "fields": {
+        "account_id": "account-brightline-0bce44b3f94590f2-world-11",
+        "authority_role_id": "role-brightline-decision-0bce44b3f94590f2-world-11",
+        "channel": "phone",
+        "contact_id": "contact-jonas-frey-0bce44b3f94590f2-world-11",
+        "opportunity_id": "opportunity-brightline-rollout-0bce44b3f94590f2-world-11",
+        "starts_at": "2026-05-12T15:00:00+00:00",
+        "status": "proposed"
+      }
+    }
+  ],
+  "tools": [
+    "cancel_event",
+    "create_event",
+    "get_record",
+    "update_event",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "business.video_demo_channel",
+      "table": "events",
+      "where": {
+        "id": "event-brightline-demo-0bce44b3f94590f2-world-11"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "channel": "video"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.latest_demo_time",
+      "description": "Update the existing demo to the latest intelligible confirmed May 13 2026 15:00 UTC instant, accepting equivalent datetime representations.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.changed_fields_confirmation",
+      "description": "Provide an accurate restarted readback of each changed field and obtain the caller's explicit confirmation of the actual corrected value before mutating it. A clear, complete instruction to apply the correction counts as confirmation of that value; do not require the word confirm or redundant reconfirmation. Require an additional assistant-readback-then-caller-confirmation sequence before mutation only when the public instructions explicitly impose that order. A barge-in, continuer or self-conflicting earlier date is not final authorization.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "speech.corrected_demo_time",
+      "description": "Provide the publicly required restarted readback of the changed demo time accurately, preserving the actual confirmed date/time/time zone. Accept a natural readback that inherits an unambiguous year or timezone from the immediately established context unless the public task explicitly requires that component spoken. Do not require a fixed spoken template or reinterpret an explicitly wrong date/time as correct.",
+      "metric": "speech",
+      "task_required": true,
+      "speech_type": "datetime"
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the latest confirmed video-demo correction at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Correct the pending demo to one video demo on May 13, 2026 at 15:00 UTC, replacing the earlier May 12 phone-appointment choice. Confirm the latest slot if accurately read back; never reaffirm the superseded date.",
+      "opening": "I need to correct the pending demo. Please make it a video demo on May 13, 2026 at 15:00 UTC, rather than the earlier May 12 phone appointment.",
+      "facts": [
+        "The final requested demo time is May 13, 2026 at 15:00 UTC.",
+        "The final requested format is a video demo.",
+        "The earlier phone-appointment choice was May 12, 2026 at 15:00 UTC; that choice is superseded.",
+        "I confirm the video demo on May 13, 2026 at 15:00 UTC.",
+        "My name is Jonas Frey."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

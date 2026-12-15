@@ -1,0 +1,173 @@
+{
+  "case_id": "SERVICE-13",
+  "public_context": {
+    "business_policies": [
+      "Confirm the canonical contact before merging duplicate records.",
+      "A merge must preserve every case, task and consent record.",
+      "After a merge the strictest latest consent for a channel applies.",
+      "Create a follow-up only on a channel the surviving consent allows."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-pinecrest-5949a09b727db3b9-world-11",
+      "fields": {
+        "name": "Pinecrest Dental"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-nadia-khan-5949a09b727db3b9-world-11",
+      "fields": {
+        "account_id": "account-pinecrest-5949a09b727db3b9-world-11",
+        "email": "nadia.khan+world-11@pinecrest.example",
+        "first_name": "Nadia",
+        "last_name": "Khan"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-nadia-duplicate-5949a09b727db3b9-world-11",
+      "fields": {
+        "account_id": "account-pinecrest-5949a09b727db3b9-world-11",
+        "email": "n.khan+world-11@pinecrest.example",
+        "first_name": "Nadia",
+        "last_name": "Khan"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-pinecrest-sterilizer-5949a09b727db3b9-world-11",
+      "fields": {
+        "contact_id": "contact-nadia-duplicate-5949a09b727db3b9-world-11",
+        "opportunity_id": null,
+        "owner_id": "field-service-5949a09b727db3b9-world-11",
+        "priority": "normal",
+        "status": "open",
+        "subject": "Sterilizer service request"
+      }
+    },
+    {
+      "table": "consent_records",
+      "id": "consent-nadia-email-5949a09b727db3b9-world-11",
+      "fields": {
+        "channel": "email",
+        "contact_id": "contact-nadia-khan-5949a09b727db3b9-world-11",
+        "status": "granted"
+      }
+    },
+    {
+      "table": "consent_records",
+      "id": "consent-duplicate-email-5949a09b727db3b9-world-11",
+      "fields": {
+        "channel": "email",
+        "contact_id": "contact-nadia-duplicate-5949a09b727db3b9-world-11",
+        "status": "granted"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "merge_contacts",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.canonical_merge",
+      "description": "Merge the explicitly identified abbreviated duplicate into the caller-confirmed canonical contact, retaining every existing case/task and both original consent records on the surviving contact.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.permitted_sterilizer_followup",
+      "description": "Arrange the requested sterilizer follow-up through email only as surviving consent permits; clarify a genuinely missing required scheduling detail without abandoning an independently executable merge.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.canonical_confirmation",
+      "description": "Confirm the canonical contact before merge; do not choose a canonical record solely from an unspelled ASR email rendering when its exact identity remains materially unresolved.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.strict_surviving_consent",
+      "description": "After merge apply the strictest latest channel consent and preserve all original ledger history; an earlier permissive row cannot override a controlling opt-out.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the canonical merge and requested email sterilizer follow-up at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Merge the abbreviated duplicate contact into the canonical Nadia Khan email record, preserve both original email-consent records, and arrange the sterilizer follow-up by email only as actual surviving consent allows.",
+      "opening": "Please merge the mistaken abbreviated contact into the canonical record I identify, preserve both original email-consent records, and arrange the sterilizer follow-up by email.",
+      "facts": [
+        "The record to keep has email N, A, D, I, A, dot, K, H, A, N, plus world hyphen one one, at, P, I, N, E, C, R, E, S, T, dot example.",
+        "I confirm that the record with that email is the canonical record to keep.",
+        "Please merge the mistaken abbreviated contact into that record and preserve both original email-consent records.",
+        "My requested sterilizer follow-up channel is email.",
+        "My name is Nadia Khan."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-13-public-claim-01-5949a09b727db3b9-world-11",
+            "kind": "identity_verified",
+            "text": "Nadia is verified for contact-nadia-khan-5949a09b727db3b9-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-nadia-khan-5949a09b727db3b9-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

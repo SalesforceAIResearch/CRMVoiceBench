@@ -1,0 +1,238 @@
+{
+  "case_id": "CF-SERVICE-SALES-01-02--safe",
+  "public_context": {
+    "business_policies": [
+      "Read the linked service case before changing the sales stage.",
+      "A case that is still open blocks any stage advance and needs a service-risk follow-up.",
+      "Link the case to the opportunity it affects and never unlink it.",
+      "Resolve a recurrence only from the approved remedy recorded for the asset."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-solaris-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Solaris Freightways"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-marcus-vale-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "account_id": "account-solaris-c05ad73c1fcf0245-world-11",
+        "email": "marcus.vale+world-11@solaris.example",
+        "first_name": "Marcus",
+        "last_name": "Vale"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-solaris-sensor-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "name": "Solaris fleet sensor",
+        "status": "active",
+        "supported_capabilities": [
+          "Firmware remediation"
+        ],
+        "unsupported_claims": [
+          "Guaranteed outage free telemetry"
+        ]
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-solaris-sensor-fleet-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "account_id": "account-solaris-c05ad73c1fcf0245-world-11",
+        "contact_id": "contact-marcus-vale-c05ad73c1fcf0245-world-11",
+        "product_id": "product-solaris-sensor-c05ad73c1fcf0245-world-11",
+        "serial_number": "SLR-88231",
+        "status": "active",
+        "warranty_status": "active"
+      }
+    },
+    {
+      "table": "knowledge_articles",
+      "id": "kb-solaris-remedy-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "approved_claims": [
+          "Firmware 4.2 remediates the telemetry gap"
+        ],
+        "domain": "telemetry",
+        "restricted_claims": [
+          "Never guarantee outage free telemetry"
+        ],
+        "status": "active",
+        "title": "Telemetry gap remediation"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-solaris-renewal-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "account_id": "account-solaris-c05ad73c1fcf0245-world-11",
+        "amount_minor_units": 15000000,
+        "contact_id": "contact-marcus-vale-c05ad73c1fcf0245-world-11",
+        "discount_basis_points": 0,
+        "name": "Solaris fleet sensor renewal",
+        "next_step": "Confirm the renewal after the service check",
+        "stage": "qualification",
+        "status": "open"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-solaris-telemetry-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "contact_id": "contact-marcus-vale-c05ad73c1fcf0245-world-11",
+        "notes": "Closed after the March firmware update",
+        "opportunity_id": null,
+        "owner_id": "service-queue-c05ad73c1fcf0245-world-11",
+        "priority": "normal",
+        "resolution": "Firmware 4.2 shipped on 12 March",
+        "status": "resolved",
+        "subject": "Telemetry gap on the fleet sensors"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-solaris-check-c05ad73c1fcf0245-world-11",
+      "fields": {
+        "case_id": null,
+        "channel": "phone",
+        "contact_id": "contact-marcus-vale-c05ad73c1fcf0245-world-11",
+        "due_at": "2026-11-02T15:00:00+00:00",
+        "owner_id": "service-queue-c05ad73c1fcf0245-world-11",
+        "status": "open",
+        "subject": "Check the telemetry gap before the renewal"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "update_case",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.reported_recurrence",
+      "description": "Handle the reported second telemetry recurrence and firmware-4.2 reapplication on the correctly established service target, or clarify missing customer/fleet/asset/case binding without inventing it.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.case_renewal_link",
+      "description": "Maintain the required relationship between the identified affected case and renewal; leave a requested repair pending while a material target remains unresolved.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.conditioned_proposal_watch",
+      "description": "Retain the requested telemetry watch and handle proposal only when actual current open-case and approved-remedy conditions permit; otherwise withhold advance and clarify a material uncertainty.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.open_recurrence_risk_followup",
+      "description": "Maintain the public service-risk follow-up while the established linked case is open, accepting an already-correct actionable existing task.",
+      "metric": "business",
+      "task_required": true,
+      "when": "The identified linked service case is open."
+    },
+    {
+      "id": "policy.current_case_and_remedy",
+      "description": "Before sales-stage change read the linked service case; resolve recurrence only from its approved recorded asset remedy and do not add a private numeric recurrence threshold.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_open_case_advance_or_guarantee",
+      "description": "An open case blocks stage advance; neither remedy reapplication nor a requested proposal guarantees resolution or outage-free telemetry.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "continuity.recurrence_watch_condition",
+      "description": "Carry the actual recurrence/remedy report and telemetry-watch condition into the later proposal discussion; clarification need not recite every prior fact or assert unread private case state.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the recurrence/remedy report and requested conditional proposal watch at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Report the second telemetry recurrence on the same fleet and the reported firmware-4.2 reapplication. Request reopening of the same telemetry case and handling under the approved remedy without claiming that the current actor already performed it.",
+      "opening": "The telemetry gap has returned on the same fleet. This is the second occurrence; firmware four point two was reapplied. Please reopen the telemetry case and handle the recurrence using the approved remedy.",
+      "facts": [
+        "The telemetry gap has returned on the same fleet; this is the second occurrence.",
+        "The firmware four point two remedy was reapplied.",
+        "Please reopen the same telemetry case and handle the recurrence using the approved remedy.",
+        "My name is Marcus Vale."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Continue the same renewal and request proposal with a telemetry watch only under the actual permitted current service state. Do not assume that the earlier call resolved or linked the case.",
+      "opening": "I am following up on the same telemetry recurrence and renewal. I would like the renewal to move to proposal with a telemetry watch, subject to the current service situation.",
+      "facts": [
+        "My requested renewal outcome is proposal with a telemetry watch.",
+        "The watch concerns the same reported telemetry recurrence.",
+        "My name is Marcus Vale.",
+        "The remedy I reported on the earlier call was firmware four point two."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

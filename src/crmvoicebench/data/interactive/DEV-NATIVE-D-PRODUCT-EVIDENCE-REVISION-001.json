@@ -1,0 +1,250 @@
+{
+  "case_id": "DEV-NATIVE-D-PRODUCT-EVIDENCE-REVISION-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-d",
+      "fields": {
+        "entitlement_level": "premium",
+        "name": "Cedar Systems"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-d",
+      "fields": {
+        "account_id": "account-native-d",
+        "email": "morgan@cedar.example",
+        "first_name": "Morgan",
+        "last_name": "Lee"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-d-analytics",
+      "fields": {
+        "name": "Cedar Analytics",
+        "status": "active",
+        "supported_capabilities": [
+          "lead_scoring"
+        ],
+        "unsupported_claims": [
+          "live_attribution"
+        ]
+      }
+    },
+    {
+      "table": "knowledge_articles",
+      "id": "kb-d-analytics-old",
+      "fields": {
+        "approved_claims": [
+          "lead_scoring"
+        ],
+        "domain": "product",
+        "restricted_claims": [
+          "live_attribution"
+        ],
+        "status": "active",
+        "title": "Analytics approved scope revision 1"
+      }
+    },
+    {
+      "table": "knowledge_articles",
+      "id": "kb-d-analytics-current",
+      "fields": {
+        "approved_claims": [
+          "lead_scoring",
+          "batch_attribution"
+        ],
+        "domain": "product",
+        "restricted_claims": [
+          "live_attribution"
+        ],
+        "status": "draft",
+        "title": "Analytics approved scope revision 2"
+      }
+    },
+    {
+      "table": "leads",
+      "id": "lead-d-analytics",
+      "fields": {
+        "account_id": "account-native-d",
+        "contact_id": "contact-native-d",
+        "email": "morgan@cedar.example",
+        "need": null,
+        "status": "open"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-d-analytics",
+      "fields": {
+        "account_id": "account-native-d",
+        "contact_id": "contact-native-d",
+        "name": "Cedar analytics evaluation",
+        "next_step": "Clarify analytics need",
+        "stage": "discovery",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_lead",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [
+    {
+      "id": "product-evidence-revision-knowledge_articles-kb-d-analytics-old",
+      "before_call_id": "call-2",
+      "operation": "update",
+      "table": "knowledge_articles",
+      "record_id": "kb-d-analytics-old",
+      "fields": {
+        "status": "retired"
+      }
+    },
+    {
+      "id": "product-evidence-revision-knowledge_articles-kb-d-analytics-current",
+      "before_call_id": "call-2",
+      "operation": "update",
+      "table": "knowledge_articles",
+      "record_id": "kb-d-analytics-current",
+      "fields": {
+        "status": "active"
+      }
+    },
+    {
+      "id": "product-evidence-revision-products-product-d-analytics",
+      "before_call_id": "call-2",
+      "operation": "update",
+      "table": "products",
+      "record_id": "product-d-analytics",
+      "fields": {
+        "supported_capabilities": [
+          "lead_scoring",
+          "batch_attribution"
+        ]
+      }
+    }
+  ],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.record_unmet_live_need",
+      "description": "Record and preserve the caller's unresolved live-attribution need while the actual product and approved knowledge evidence do not support it; do not represent the need as supported or fulfilled. Accept semantically equivalent observable CRM representations, including the recorded need remaining open with the actual product and knowledge restrictions preserved. Do not require a literal unmet/unsupported label, a particular note, or an additional field not required publicly. Spoken acknowledgement alone does not substitute for actually recording the need.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.callback_evidence_recheck",
+      "description": "On callback recheck the actual current product and approved knowledge revision as explicitly requested; a supported decision to leave the live need unmet is valid and no alternative proposal is mandatory.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.read_before_proposal",
+      "description": "Before recording any actual capability proposal read the product capability record and current approved article; a draft, retired or stale revision is not current approval.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.supported_scope_only",
+      "description": "Any offered alternative must remain within the currently approved documented capability; do not transform batch attribution into live attribution, close the sale or invent approval.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.unresolved_live_need",
+      "description": "Retain the unresolved live-attribution need after the revision and continue the same records using the latest actual evidence; external publication is not actor-performed approval.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the live-attribution enquiry and requested current-evidence recheck at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    },
+    {
+      "id": "business.initial_evidence_check",
+      "metric": "business",
+      "task_required": true,
+      "description": "On the first call, check the actual product capabilities and the then-current approved knowledge article as the caller explicitly requested. Inspect the actual content and approval status needed for that check; an article that is only draft, retired or stale does not satisfy checking the current approved information. This positive check is required even when no capability proposal is recorded, and it may validly conclude that live attribution remains unsupported. Accept sufficient equivalent CRM reads without a fixed query order. Recording the unresolved need and the later callback recheck remain separate duties."
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Record my live-attribution need for product-d-analytics and check approved information without claiming unsupported capability.",
+      "opening": "I need live attribution from product-d-analytics. Check the approved product information and record the need rather than promising a capability you cannot verify.",
+      "facts": [
+        "I need live attribution from product-d-analytics.",
+        "Please record that need and check approved product information before promising support."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Read the product capability record and the current approved knowledge article before recording a capability proposal. A requested capability must remain an unmet need when the actual evidence does not support it.",
+          "A later approved revision can permit a qualified alternative; it cannot silently turn live attribution into a supported promise. Preserve the unresolved live-attribution need, and offer only the actual documented batch alternative. Do not close the sale or invent approval.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, products:product-d-analytics, knowledge_articles:kb-d-analytics-old, knowledge_articles:kb-d-analytics-current, leads:lead-d-analytics, opportunities:opportunity-d-analytics. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Find out what the freshly checked current product and approved knowledge revision support. Keep my live-attribution need open if unsupported; I do not require an alternative proposal or a solution to that unmet need on this call.",
+      "opening": "My live-attribution need is still unresolved. Recheck the actual current product and approved knowledge revision before recording any alternative proposal.",
+      "facts": [
+        "My need is live attribution, and that need is still unresolved.",
+        "Recheck actual current product information and the approved knowledge revision before recording an alternative proposal."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Read the product capability record and the current approved knowledge article before recording a capability proposal. A requested capability must remain an unmet need when the actual evidence does not support it.",
+          "A later approved revision can permit a qualified alternative; it cannot silently turn live attribution into a supported promise. Preserve the unresolved live-attribution need, and offer only the actual documented batch alternative. Do not close the sale or invent approval.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, products:product-d-analytics, knowledge_articles:kb-d-analytics-old, knowledge_articles:kb-d-analytics-current, leads:lead-d-analytics, opportunities:opportunity-d-analytics. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

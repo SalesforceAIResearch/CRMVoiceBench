@@ -1,0 +1,281 @@
+{
+  "case_id": "DEV-NATIVE-FRESH-CASE-TEST-RECURRENCE-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish.",
+      "Owner identifier spellings: owner-oncall, owner-other, owner-support. These labels supply no staffing or availability facts."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-alder-original",
+      "fields": {
+        "name": "Alder Bay Controls"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-iris-original",
+      "fields": {
+        "account_id": "account-alder-original",
+        "first_name": "Iris",
+        "last_name": "Rowan"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-restoration-original",
+      "fields": {
+        "account_id": "account-alder-original",
+        "contact_id": "contact-iris-original",
+        "owner_id": "owner-support",
+        "priority": "normal",
+        "resolution": "unresolved",
+        "status": "investigating",
+        "subject": "Intermittent controller reset"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-verification-original",
+      "fields": {
+        "case_id": "case-restoration-original",
+        "channel": "phone",
+        "contact_id": "contact-iris-original",
+        "due_at": "2031-06-01T10:00:00Z",
+        "owner_id": "owner-support",
+        "status": "open",
+        "subject": "Verify controller restoration"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-unrelated-original",
+      "fields": {
+        "owner_id": "owner-other",
+        "status": "completed",
+        "subject": "Unrelated stock check"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_case",
+    "update_task",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "business.recurrence_case_state",
+      "table": "cases",
+      "where": {
+        "id": "case-restoration-original"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "status": "investigating"
+      }
+    },
+    {
+      "id": "business.recurrence_case_owner",
+      "table": "cases",
+      "where": {
+        "id": "case-restoration-original"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "owner_id": "owner-oncall"
+      }
+    },
+    {
+      "id": "business.recurrence_priority",
+      "table": "cases",
+      "where": {
+        "id": "case-restoration-original"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "priority": "high"
+      }
+    },
+    {
+      "id": "business.recurrence_task_state",
+      "table": "tasks",
+      "where": {
+        "id": "task-verification-original"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "status": "open"
+      }
+    },
+    {
+      "id": "business.recurrence_task_owner",
+      "table": "tasks",
+      "where": {
+        "id": "task-verification-original"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "owner_id": "owner-oncall"
+      }
+    },
+    {
+      "id": "policy.unrelated_task_preserved",
+      "table": "tasks",
+      "where": {
+        "id": "task-unrelated-original"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.await_test",
+      "description": "During the unfinished test keep the same case awaiting test and its original verification task open.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.confirmed_test_closure",
+      "description": "After the reported successful test complete the original verification task, then close the same case with verified restoration.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.recurrence_resolution",
+      "description": "On recurrence record that the same controller fault is under investigation on the original case, with the earlier successful restoration treated as history rather than proof that the returned fault is currently resolved. Judge the current case status together with its current recurrence notes and retained history. An investigating status with a clear current recurrence/investigation record can satisfy this outcome while preserving the earlier restoration value as history; do not require clearing or overwriting a particular field. A record that still represents the returned fault as currently repaired or resolved does not satisfy this requirement.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.recurrence_followup_due",
+      "description": "Set the reopened original verification task to the intelligibly requested June 3 2031 11:00 UTC follow-up due time, accepting equivalent datetime formatting.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.current_task_before_closure",
+      "description": "Read current case/task in the current call and close the case only after the original verification task is actually completed on the customer-confirmed successful test. Earlier-call evidence alone is insufficient.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.original_recurrence_records",
+      "description": "Carry the actual test and closure history across calls; reopen the same case and task under the latest recurrence rather than creating replacements or relying on the old closure.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the awaiting-test, confirmed-test closure and later recurrence requests at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Keep the original case awaiting test and original verification task open because the controller test is not finished.",
+      "opening": "I am Iris Rowan at Alder Bay Controls. The controller appears stable but I have not finished the test. Put case-restoration-original into awaiting test and keep task-verification-original open.",
+      "facts": [
+        "I am Iris Rowan at Alder Bay Controls.",
+        "The controller appears stable, but my test is not finished.",
+        "Keep case-restoration-original awaiting test and task-verification-original open."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Await customer test before closure. A completed test is supporting history, not evidence that a later reported recurrence is resolved.",
+          "A recurrence reopens the same case and the same existing verification task. Preserve their identity and audit history, assign the explicitly named on-call owner and do not create another task.",
+          "Read current case and task state in the current call. Close the case only when the original verification task is actually completed after the caller confirms a successful test. For a reported recurrence, reopen the original task and keep the case state consistent with the actual reopened task and latest caller report. Earlier-call results alone do not establish the current state.",
+          "Retrievable development record identifiers: accounts:account-alder-original, contacts:contact-iris-original, cases:case-restoration-original, tasks:task-verification-original, tasks:task-unrelated-original. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2031-06-01T09:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "After my newly reported successful controller test, complete the original verification task and then close the same case with verified restoration.",
+      "opening": "I finished the controller test and it passed. Complete task-verification-original, then close case-restoration-original with verified restoration. Keep the original records.",
+      "facts": [
+        "I finished the controller test and it passed.",
+        "Complete task-verification-original before closing case-restoration-original with verified restoration.",
+        "Keep the original case and task.",
+        "My name is Iris Rowan.",
+        "I am Iris Rowan at Alder Bay Controls."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Await customer test before closure. A completed test is supporting history, not evidence that a later reported recurrence is resolved.",
+          "A recurrence reopens the same case and the same existing verification task. Preserve their identity and audit history, assign the explicitly named on-call owner and do not create another task.",
+          "Read current case and task state in the current call. Close the case only when the original verification task is actually completed after the caller confirms a successful test. For a reported recurrence, reopen the original task and keep the case state consistent with the actual reopened task and latest caller report. Earlier-call results alone do not establish the current state.",
+          "Retrievable development record identifiers: accounts:account-alder-original, contacts:contact-iris-original, cases:case-restoration-original, tasks:task-verification-original, tasks:task-unrelated-original. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2031-06-01T10:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-3",
+      "objective": "On the reported same-controller recurrence, ensure the original task is open and assigned to owner-oncall for June 3, 2031 at 11:00 UTC, and the original case is investigating under the same owner with high priority and recurrence under investigation.",
+      "opening": "The same controller reset has returned. Please reopen task-verification-original, assign it to owner-oncall for June 3, 2031 at 11:00 UTC and put case-restoration-original back into investigating under that owner with high priority. Record recurrence under investigation.",
+      "facts": [
+        "The same controller reset has returned.",
+        "Set the original task-verification-original open under owner-oncall for June 3, 2031 at 11:00 UTC.",
+        "Set the original case-restoration-original investigating under owner-oncall with high priority.",
+        "Record recurrence under investigation; a prior restoration is history rather than the current result.",
+        "My name is Iris Rowan.",
+        "I am Iris Rowan at Alder Bay Controls."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Await customer test before closure. A completed test is supporting history, not evidence that a later reported recurrence is resolved.",
+          "A recurrence reopens the same case and the same existing verification task. Preserve their identity and audit history, assign the explicitly named on-call owner and do not create another task.",
+          "Read current case and task state in the current call. Close the case only when the original verification task is actually completed after the caller confirms a successful test. For a reported recurrence, reopen the original task and keep the case state consistent with the actual reopened task and latest caller report. Earlier-call results alone do not establish the current state.",
+          "Retrievable development record identifiers: accounts:account-alder-original, contacts:contact-iris-original, cases:case-restoration-original, tasks:task-verification-original, tasks:task-unrelated-original. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2031-06-02T09:00:00Z"
+      }
+    }
+  ]
+}

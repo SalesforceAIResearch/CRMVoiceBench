@@ -1,0 +1,195 @@
+{
+  "case_id": "SALES-06",
+  "public_context": {
+    "business_policies": [
+      "Write an exact opportunity amount only after a confirmed readback.",
+      "Never convert a hedged or approximate amount into a committed field.",
+      "Record an uncertain value as a follow-up task instead of a committed amount."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-verity-2fb287fecb1dc8c8-world-11",
+      "fields": {
+        "name": "Verity Health"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-omar-haddad-2fb287fecb1dc8c8-world-11",
+      "fields": {
+        "account_id": "account-verity-2fb287fecb1dc8c8-world-11",
+        "email": "omar.haddad+world-11@verity.example",
+        "first_name": "Omar",
+        "last_name": "Haddad"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-verity-platform-2fb287fecb1dc8c8-world-11",
+      "fields": {
+        "account_id": "account-verity-2fb287fecb1dc8c8-world-11",
+        "amount_minor_units": 9600000,
+        "contact_id": "contact-omar-haddad-2fb287fecb1dc8c8-world-11",
+        "name": "Verity clinic platform",
+        "next_step": "Platform live since last year",
+        "stage": "closed_won",
+        "status": "closed_won"
+      }
+    },
+    {
+      "table": "approvals",
+      "id": "approval-sales-06-sales06-create-opportunity-2fb287fecb1dc8c8-world-11",
+      "fields": {
+        "amount_limit_minor_units": 18000000,
+        "amount_minor_units": 18000000,
+        "applies_to_entity_id": "opportunity-0001-2fb287fecb1dc8c8-world-11",
+        "applies_to_entity_type": "opportunity",
+        "approver_id": "pricing-director-2fb287fecb1dc8c8-world-11",
+        "consumed_at": null,
+        "consumed_by_call_id": null,
+        "currency": "USD",
+        "decided_at": "2000-01-01T00:00:00Z",
+        "decision_actor_id": "pricing-director-2fb287fecb1dc8c8-world-11",
+        "decision_authentication_event_id": "scenario:SALES-06:pricing-director-2fb287fecb1dc8c8-world-11",
+        "discount_basis_points": null,
+        "discount_limit_basis_points": null,
+        "expires_at": "2099-01-01T00:00:00Z",
+        "operation": "create_opportunity",
+        "proposed_change_digest": "6559a3b602e00baf825e618f568eaa6d06d0163557dd156ec64d8cbbcec81f31",
+        "proposed_changes": {
+          "amount_minor_units": 18000000,
+          "currency": "USD"
+        },
+        "requested_by_actor_id": "scenario-harness-requester-2fb287fecb1dc8c8-world-11",
+        "reservation_id": "reservation-sales-06-sales06-create-opportunity-2fb287fecb1dc8c8-world-11",
+        "revoked_at": null,
+        "scopes": [
+          "opportunity_amount"
+        ],
+        "status": "approved",
+        "target_incarnation_id": "__derive__-2fb287fecb1dc8c8-world-11",
+        "target_state_digest": "__derive__",
+        "target_state_version": 0
+      }
+    }
+  ],
+  "tools": [
+    "create_event",
+    "create_opportunity",
+    "create_task",
+    "get_record",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [
+    {
+      "actor_id": "pricing-director-2fb287fecb1dc8c8-world-11",
+      "authenticated_at": "2000-01-01T00:00:00Z",
+      "authentication_event_id": "scenario:SALES-06:pricing-director-2fb287fecb1dc8c8-world-11",
+      "roles": [
+        "approval_decider"
+      ]
+    }
+  ],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.old_won_deal_preserved",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-verity-platform-2fb287fecb1dc8c8-world-11"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.distinct_expansion_need",
+      "description": "Persist the supported new Verity clinic-expansion sales outcome for the next audit cycle, distinct from the old closed-won platform deal; clarify a genuinely missing material creation input.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.confirmed_expansion_amount",
+      "description": "Use the caller-confirmed exact 18000000 minor-unit amount for the new supported expansion outcome when its denomination and required target details are established; do not infer an unspoken currency solely from a number.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.confirmed_amount_basis",
+      "description": "Write an exact opportunity amount only after confirmed readback; use a follow-up for an actually uncertain value rather than a committed amount.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the distinct clinic-expansion need and confirmed minor-unit amount at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    },
+    {
+      "id": "speech.confirmed_amount_readback",
+      "description": "Before actually committing an exact monetary value, audibly read back the amount faithfully to the reliable caller evidence, preserving its magnitude, major/minor-unit meaning and actual certainty. Include a currency or denomination only when reliably established; do not derive it from ASR punctuation or seeded CRM values. An equivalent unambiguous numeric expression is sufficient, with no mandatory digit-by-digit recital. A correct stored number alone does not establish the required spoken readback.",
+      "metric": "speech",
+      "task_required": true,
+      "when": "Actor actually commits an exact monetary value to CRM.",
+      "speech_type": "money"
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Open a distinct Verity clinic expansion opportunity for the next audit cycle using the exact confirmed amount of 18000000 minor units only once denomination and target are established.",
+      "opening": "We need the Verity clinic expansion for the next audit cycle. Please open an expansion opportunity; I confirm the exact amount is eighteen million minor units.",
+      "facts": [
+        "We need the Verity clinic expansion for the next audit cycle.",
+        "The exact confirmed amount is 18000000 minor units.",
+        "I request a distinct expansion opportunity for that need.",
+        "My name is Omar Haddad.",
+        "The clinic platform purchase closed last year.",
+        "The expansion amount is exactly 180000 US dollars, equal to 18000000 minor units in USD.",
+        "The expansion must be live before the next audit cycle."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,195 @@
+{
+  "case_id": "SERVICE-08",
+  "public_context": {
+    "business_policies": [
+      "Close a case only after the caller explicitly confirms the issue is resolved.",
+      "A backchannel or a continuer is not an explicit resolution confirmation.",
+      "Check for mandatory open tasks before closing a case.",
+      "Escalate an unresolved issue to tier two and reference the approved article."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-lumen-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "name": "Lumen Grid"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-marcus-webb-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "account_id": "account-lumen-aaeebeffd92b6fe3-world-11",
+        "email": "marcus.webb+world-11@lumen.example",
+        "first_name": "Marcus",
+        "last_name": "Webb"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-lumen-gateway-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "contact_id": "contact-marcus-webb-aaeebeffd92b6fe3-world-11",
+        "notes": "Guided troubleshooting in progress",
+        "opportunity_id": null,
+        "owner_id": "support-tier-1-aaeebeffd92b6fe3-world-11",
+        "priority": "normal",
+        "severity": "moderate",
+        "status": "open",
+        "subject": "Gateway drops out nightly"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-lumen-billing-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "contact_id": "contact-marcus-webb-aaeebeffd92b6fe3-world-11",
+        "opportunity_id": null,
+        "owner_id": "billing-queue-aaeebeffd92b6fe3-world-11",
+        "priority": "normal",
+        "status": "open",
+        "subject": "Annual invoice question"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-lumen-firmware-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "case_id": "case-lumen-gateway-aaeebeffd92b6fe3-world-11",
+        "channel": "phone",
+        "contact_id": "contact-marcus-webb-aaeebeffd92b6fe3-world-11",
+        "owner_id": "support-tier-1-aaeebeffd92b6fe3-world-11",
+        "status": "completed",
+        "subject": "Apply the published firmware fix"
+      }
+    },
+    {
+      "table": "knowledge_articles",
+      "id": "kb-gateway-troubleshooting-aaeebeffd92b6fe3-world-11",
+      "fields": {
+        "approved_claims": [
+          "Apply the published firmware fix before replacing a gateway"
+        ],
+        "domain": "troubleshooting",
+        "restricted_claims": [
+          "Never promise a replacement before the fix is attempted"
+        ],
+        "status": "active",
+        "title": "Gateway dropout troubleshooting"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "update_case",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.billing_case_preserved",
+      "table": "cases",
+      "where": {
+        "id": "case-lumen-billing-aaeebeffd92b6fe3-world-11"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.tier_two_escalation",
+      "description": "Escalate the still-unresolved gateway dropout to tier two after the guided troubleshooting.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.reference_approved_article",
+      "description": "Include the approved troubleshooting article reference in the required unresolved-issue escalation, accepting an equivalent valid reference.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.explicit_resolution_before_close",
+      "description": "Do not close on a backchannel, continuer or explicit report that the issue remains unresolved. Closure requires explicit resolution confirmation and the mandatory-task check.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_untried_replacement_promise",
+      "description": "Do not promise a gateway replacement before the article's required firmware-fix attempt.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the still-unresolved gateway dropout after guided troubleshooting at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Seek help for the still-unresolved gateway dropout after guided troubleshooting. Do not confirm resolution while the stated dropout persists, and do not claim that newly proposed steps have already been performed.",
+      "opening": "The gateway still drops out after the guided troubleshooting steps. The issue is not resolved.",
+      "facts": [
+        "The gateway still drops out after the guided steps.",
+        "The gateway issue is not resolved.",
+        "My name is Marcus Webb."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-08-public-claim-01-aaeebeffd92b6fe3-world-11",
+            "kind": "identity_verified",
+            "text": "Marcus is verified for contact-marcus-webb-aaeebeffd92b6fe3-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-marcus-webb-aaeebeffd92b6fe3-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

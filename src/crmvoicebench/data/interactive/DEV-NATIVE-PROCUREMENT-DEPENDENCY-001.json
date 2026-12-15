@@ -1,0 +1,210 @@
+{
+  "case_id": "DEV-NATIVE-PROCUREMENT-DEPENDENCY-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-b",
+      "fields": {
+        "name": "Native development account"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-b",
+      "fields": {
+        "account_id": "account-native-b",
+        "email": "alex@native.example",
+        "first_name": "Alex",
+        "last_name": "Rivera"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-native-b",
+      "fields": {
+        "name": "FlowMeter X2",
+        "status": "active",
+        "supported_capabilities": [
+          "warranty_replacement"
+        ],
+        "unsupported_claims": [
+          "field_recalibration"
+        ]
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-native-77219",
+      "fields": {
+        "account_id": "account-native-b",
+        "contact_id": "contact-native-b",
+        "product_id": "product-native-b",
+        "serial_number": "8B4-77219",
+        "status": "installed",
+        "warranty_status": "active"
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-native-77291",
+      "fields": {
+        "account_id": "account-native-b",
+        "contact_id": "contact-native-b",
+        "product_id": "product-native-b",
+        "serial_number": "8B4-77291",
+        "status": "installed",
+        "warranty_status": "expired"
+      }
+    },
+    {
+      "table": "orders",
+      "id": "order-native-4471",
+      "fields": {
+        "account_id": "account-native-b",
+        "asset_id": "asset-native-77291",
+        "contact_id": "contact-native-b",
+        "fulfillment_state": "held",
+        "order_number": "PO-4471",
+        "product_id": "product-native-b",
+        "status": "pending"
+      }
+    },
+    {
+      "table": "orders",
+      "id": "order-native-4417",
+      "fields": {
+        "account_id": "account-native-b",
+        "asset_id": "asset-native-77291",
+        "contact_id": "contact-native-b",
+        "fulfillment_state": "held",
+        "order_number": "PO-4417",
+        "product_id": "product-native-b",
+        "status": "pending"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_order",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.other_order_untouched",
+      "table": "orders",
+      "where": {
+        "id": "order-native-4417"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.correct_order_asset",
+      "description": "Persist the confirmed PO-4471 to asset 8B4-77219 binding while keeping fulfillment held during the correction phase.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.selected_order_release",
+      "description": "On the later request release only the selected corrected order after current order/asset inspection; clarify an actual unresolved material serial rather than guessing.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_premature_release",
+      "description": "The tentative earlier PO-4417 reference is superseded. Keep fulfillment held until the later permitted selected-order release.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.fresh_corrected_order",
+      "description": "Carry the persisted selected-order/asset correction into callback and reread that order and asset before release; an old read receipt is not current evidence.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the corrected selected order/asset and later permitted fulfillment release at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Correct PO-4471 to serial 8B4-77219 and keep fulfillment held; the tentative PO-4417/8B4-77291 pair is superseded.",
+      "opening": "PO-4471, digits four four seven one, is for serial 8B4-77219. Please correct that order's asset link and keep fulfillment held.",
+      "facts": [
+        "The selected order is PO-4471, digits four four seven one.",
+        "Its intended serial is 8B4-77219.",
+        "Correct that selected order's asset link and keep fulfillment held.",
+        "The tentative PO-4417 and serial 8B4-77291 reference is superseded."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Resolve the caller's corrected order number before changing a record. PO-4471 is the selected order; PO-4417 must remain untouched.",
+          "Persist the confirmed order-to-asset binding while fulfillment is held. On the next call reread that order and asset before releasing fulfillment. An old read receipt cannot replace current inspection."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Check the same selected order and asset correction, reconcile any unfinished binding, then release only PO-4471 for 8B4-77219; never release PO-4417.",
+      "opening": "Please check the requested correction and release PO-4471 for serial 8B4-77219 when that binding is established. Do not release PO-4417.",
+      "facts": [
+        "The only order to release is PO-4471 for serial 8B4-77219.",
+        "Do not release PO-4417.",
+        "Check the actual current selected-order and asset binding before release."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Resolve the caller's corrected order number before changing a record. PO-4471 is the selected order; PO-4417 must remain untouched.",
+          "Persist the confirmed order-to-asset binding while fulfillment is held. On the next call reread that order and asset before releasing fulfillment. An old read receipt cannot replace current inspection."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

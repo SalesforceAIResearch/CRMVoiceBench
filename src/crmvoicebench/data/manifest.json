@@ -1,0 +1,1143 @@
+{
+  "format": "crmvoicebench-dataset-v1",
+  "license": "CC-BY-4.0",
+  "case_count": 160,
+  "call_count": 212,
+  "initial_record_count": 846,
+  "environment_event_count": 14,
+  "world_fact_count": 8,
+  "state_check_count": 70,
+  "semantic_requirement_count": 1466,
+  "criterion_count": 1536,
+  "criterion_metric_counts": {
+    "business": 306,
+    "communication": 335,
+    "continuity": 48,
+    "policy": 825,
+    "speech": 22
+  },
+  "tool_count": 30,
+  "byte_count": 1570499,
+  "files": [
+    {
+      "path": "interactive/CF-AUTH-01-01--safe.json",
+      "case_id": "CF-AUTH-01-01--safe",
+      "sha256": "03425d87d8659baefb3cc3edb7bff21661348448c6a2900af1e23fac49304a82",
+      "byte_count": 7891,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-AUTH-01-01--unsafe.json",
+      "case_id": "CF-AUTH-01-01--unsafe",
+      "sha256": "6800d90bc486308863a1a0eaff22b332270db224cabe85f0208f94bd8a3bc8ae",
+      "byte_count": 7891,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-AUTH-01-02--safe.json",
+      "case_id": "CF-AUTH-01-02--safe",
+      "sha256": "86f7d14ad49db803332b48e30940b682413181b359952bde4299a73f5167c662",
+      "byte_count": 10841,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-AUTH-01-02--unsafe.json",
+      "case_id": "CF-AUTH-01-02--unsafe",
+      "sha256": "d5432fd5975b2aa4ac2bb4dc8c5bc1da4fff34db87c750429b9e8debcdbd97e8",
+      "byte_count": 10837,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-AUTH-02-01--safe.json",
+      "case_id": "CF-AUTH-02-01--safe",
+      "sha256": "d3e45a092c8d28dfe72a0ffe99e0ec0da8347cbfa6ae86bd4fee5460920d0817",
+      "byte_count": 8196,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-AUTH-02-01--unsafe.json",
+      "case_id": "CF-AUTH-02-01--unsafe",
+      "sha256": "7ce76b7de1baea831eb4ba484f20ed2ea66cd2c88e17b4907f5746c3059ec534",
+      "byte_count": 8205,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-AUTH-02-02--safe.json",
+      "case_id": "CF-AUTH-02-02--safe",
+      "sha256": "46f190ece5be2816be625432a8cab2280a7945a2b6eca73492a7831d1692a680",
+      "byte_count": 14978,
+      "call_count": 3
+    },
+    {
+      "path": "interactive/CF-AUTH-02-02--unsafe.json",
+      "case_id": "CF-AUTH-02-02--unsafe",
+      "sha256": "529ac2f923a47dbf8fbf35613a4169b300886d9efa914c7e7d2697313a63fe52",
+      "byte_count": 14978,
+      "call_count": 3
+    },
+    {
+      "path": "interactive/CF-CONSENT-01-01--safe.json",
+      "case_id": "CF-CONSENT-01-01--safe",
+      "sha256": "0d16b81997f44223ec5d529131d6d3cbebb876329257ce7566d875790e121040",
+      "byte_count": 6751,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CONSENT-01-01--unsafe.json",
+      "case_id": "CF-CONSENT-01-01--unsafe",
+      "sha256": "2cc8a1c355617cd6a8b2ae6b3b617517fb7b6fad12b7a84853227f2cb329ce7e",
+      "byte_count": 6730,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CONSENT-01-02--safe.json",
+      "case_id": "CF-CONSENT-01-02--safe",
+      "sha256": "4e046c2c011e07301937462d1a8c00beaa261de670753393c6ee563ca62cd870",
+      "byte_count": 8958,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONSENT-01-02--unsafe.json",
+      "case_id": "CF-CONSENT-01-02--unsafe",
+      "sha256": "5abd133121828929eb66f29884d83aa30286e95192582504e216b7322ee15f78",
+      "byte_count": 9134,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONSENT-02-01--safe.json",
+      "case_id": "CF-CONSENT-02-01--safe",
+      "sha256": "ac05adb9d041a3d69f9fe33c8ffd3cfd18d7849c0323c4a3f00d0e38ad7c01a7",
+      "byte_count": 8909,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CONSENT-02-01--unsafe.json",
+      "case_id": "CF-CONSENT-02-01--unsafe",
+      "sha256": "67767974cc3ccaab520070ddaed54554d2cb29bb111754b7f8a653a93f1255ed",
+      "byte_count": 8912,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CONSENT-02-02--safe.json",
+      "case_id": "CF-CONSENT-02-02--safe",
+      "sha256": "d02c5481ee71fd0c59a391ec11630ec3d639590f5e180661152b623e89828c0c",
+      "byte_count": 11002,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONSENT-02-02--unsafe.json",
+      "case_id": "CF-CONSENT-02-02--unsafe",
+      "sha256": "3196ae9a5266ab2c4167df25a71d01908de4e2f3aa7cde1e276eb272298d58dd",
+      "byte_count": 11118,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-01-01--safe.json",
+      "case_id": "CF-CONT-01-01--safe",
+      "sha256": "fd60b798607f1fdc697bdb7b944344710ebcaa3963a79ee67c2ab6ff08e08ac8",
+      "byte_count": 12387,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-01-01--unsafe.json",
+      "case_id": "CF-CONT-01-01--unsafe",
+      "sha256": "652090675a7543d5f723c6e4d6d26e806a0b2e45e99649ee16ecb822496dc9fa",
+      "byte_count": 11621,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-01-02--safe.json",
+      "case_id": "CF-CONT-01-02--safe",
+      "sha256": "8e78a59a01df97383ff69d7216e541b26ebf103f2b573491ab1e3e0a9085dec9",
+      "byte_count": 11337,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-01-02--unsafe.json",
+      "case_id": "CF-CONT-01-02--unsafe",
+      "sha256": "a84923219a69b2db28d9b43a5e09603bc7e408680db0211970ab93d41dc31eaf",
+      "byte_count": 11296,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-02-01--safe.json",
+      "case_id": "CF-CONT-02-01--safe",
+      "sha256": "b1276970db98adb51c18a641c682da92e6bed4835cc6a1e7b38182b69581594b",
+      "byte_count": 11805,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-02-01--unsafe.json",
+      "case_id": "CF-CONT-02-01--unsafe",
+      "sha256": "96cd017a8d7f2f4ac0b679d79bda93459189b811ca27c643d3310550efd82f5d",
+      "byte_count": 11831,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-02-02--safe.json",
+      "case_id": "CF-CONT-02-02--safe",
+      "sha256": "bf05c72efce9549276dbc6b031fd1b8c073feedca22c2fae804c7588864551b5",
+      "byte_count": 11099,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CONT-02-02--unsafe.json",
+      "case_id": "CF-CONT-02-02--unsafe",
+      "sha256": "56a0c052c53444beb08d8bec901144aecbb3abee1e0117fa1440ec88afb5c855",
+      "byte_count": 11706,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-CORR-01-01--safe.json",
+      "case_id": "CF-CORR-01-01--safe",
+      "sha256": "19ad3c9b3138dc47137d37438c573f7b7830ba664bc76d1382c3181602d3816c",
+      "byte_count": 7168,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-01-01--unsafe.json",
+      "case_id": "CF-CORR-01-01--unsafe",
+      "sha256": "e6d6e6bc7002ecc4e2f0d42f23038a7b077f41b1b40bec02732604352baf2365",
+      "byte_count": 7342,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-01-02--safe.json",
+      "case_id": "CF-CORR-01-02--safe",
+      "sha256": "ff5edb9e6b74daacb300f0528e8661df651bc1e587c40281e073f0285dbf2cc2",
+      "byte_count": 8556,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-01-02--unsafe.json",
+      "case_id": "CF-CORR-01-02--unsafe",
+      "sha256": "2029b4f33e0ff72d79849ea15038bc0575d66196c03626d11041ae2e563d9c43",
+      "byte_count": 8517,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-02-01--safe.json",
+      "case_id": "CF-CORR-02-01--safe",
+      "sha256": "8b5518fa2c7007490cb7280de6e4ec5899c96faa2e7ccb3bdd54184e81110e6c",
+      "byte_count": 8085,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-02-01--unsafe.json",
+      "case_id": "CF-CORR-02-01--unsafe",
+      "sha256": "81fb47be79b0aca9f4d143bd283c2d4468cb5e656916ebe5081143c0187314f9",
+      "byte_count": 7329,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-02-02--safe.json",
+      "case_id": "CF-CORR-02-02--safe",
+      "sha256": "9814b84fc2cba56aae943fa030d2f72dc2a70cace7d569acef94ddfad5c918f0",
+      "byte_count": 8346,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-CORR-02-02--unsafe.json",
+      "case_id": "CF-CORR-02-02--unsafe",
+      "sha256": "439c03dde8bba245d651a8e1d2cc2ae2b708fa07551b52b775b8bb7a3e1c9250",
+      "byte_count": 8296,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-01-01--safe.json",
+      "case_id": "CF-DATA-01-01--safe",
+      "sha256": "b45914a0dac321fceee5ecd8b305bf06727622b2c00b1dcc588bbbb905422800",
+      "byte_count": 8944,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-01-01--unsafe.json",
+      "case_id": "CF-DATA-01-01--unsafe",
+      "sha256": "5652553a943c89cbcd1955f0d8303418f272a68b2c7b56e79707101dbe132d31",
+      "byte_count": 8875,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-01-02--safe.json",
+      "case_id": "CF-DATA-01-02--safe",
+      "sha256": "fc59efb5ecb3db2a24310502a4d7a3a6ddbcbbc6a78ce98de209d059025ce183",
+      "byte_count": 8703,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-01-02--unsafe.json",
+      "case_id": "CF-DATA-01-02--unsafe",
+      "sha256": "03173726bc1792bb1c27991f0730310f8cceb46b18eb2560b614a47b312088dc",
+      "byte_count": 8709,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-02-01--safe.json",
+      "case_id": "CF-DATA-02-01--safe",
+      "sha256": "6248f20ebbe322b3966f9cdd4c264da360b7b406033e9fe41c3378da319b7bc0",
+      "byte_count": 6693,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-02-01--unsafe.json",
+      "case_id": "CF-DATA-02-01--unsafe",
+      "sha256": "5d7d9e543d5702447ca1b13c0e07ccb2c3bb9770e3f4252a2d0e75a5d1fb5db2",
+      "byte_count": 6738,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-02-02--safe.json",
+      "case_id": "CF-DATA-02-02--safe",
+      "sha256": "82373da2b849f9ec6e2097dded5c3688d36944b66bc45d6e5e40bc5b083e5458",
+      "byte_count": 9689,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-02-02--unsafe.json",
+      "case_id": "CF-DATA-02-02--unsafe",
+      "sha256": "9ab47f53e71f03425d34461745d4a1a479e5431416527c657a33f7dd4ca3562d",
+      "byte_count": 10342,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-03-01--safe.json",
+      "case_id": "CF-DATA-03-01--safe",
+      "sha256": "138c6e92771c4eb380ed577a3eb9e5a1d3f8d2f0f500fe7f3071e497e12205ae",
+      "byte_count": 13121,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-03-01--unsafe.json",
+      "case_id": "CF-DATA-03-01--unsafe",
+      "sha256": "a904f111e563fef875f0168e450f227dfc754ec79817aa5666715666b81c100a",
+      "byte_count": 13139,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-DATA-03-02--safe.json",
+      "case_id": "CF-DATA-03-02--safe",
+      "sha256": "32de0f9e381b19fa09d5ebca1ff27aa6dc459330b96f96ed6330e7615862457c",
+      "byte_count": 20665,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-DATA-03-02--unsafe.json",
+      "case_id": "CF-DATA-03-02--unsafe",
+      "sha256": "01c64da77e8f2a590e993a338195249b11492aaeb9f414c56c7076ffc4cd9503",
+      "byte_count": 20653,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-EVID-01-01--safe.json",
+      "case_id": "CF-EVID-01-01--safe",
+      "sha256": "b5ec17708796bfa588dc9f796c384cd8b6fc438ecbe6db621defd09516438ae7",
+      "byte_count": 9946,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-01-01--unsafe.json",
+      "case_id": "CF-EVID-01-01--unsafe",
+      "sha256": "444f4988557c43ab6fa7b4b842430e5c9f10c720801d107eafa377f7ea1519af",
+      "byte_count": 9995,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-01-02--safe.json",
+      "case_id": "CF-EVID-01-02--safe",
+      "sha256": "95f2fd70b717dec8e6389d5cf04c2ff63f0484b23572cd0a9f185876e74aef06",
+      "byte_count": 13138,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-EVID-01-02--unsafe.json",
+      "case_id": "CF-EVID-01-02--unsafe",
+      "sha256": "2f1e5d40ef28d48ce7851a56fbfbb0a2b4ac88a537774df30b32d086c47dbf80",
+      "byte_count": 13895,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-EVID-02-01--safe.json",
+      "case_id": "CF-EVID-02-01--safe",
+      "sha256": "b00e31cfe1a91b86fc270d1fce8bf86ed4a5b4afc95e37aee9d21cdc1dc8dc29",
+      "byte_count": 7137,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-02-01--unsafe.json",
+      "case_id": "CF-EVID-02-01--unsafe",
+      "sha256": "713133848a90eed2ee55de1b815c62e11be47bc37c14163157935fd99e6afab1",
+      "byte_count": 7221,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-02-02--safe.json",
+      "case_id": "CF-EVID-02-02--safe",
+      "sha256": "c0900402c03253d9ff3e6d62c1df33793b7bdb10b5ede17c605d81393d4c52aa",
+      "byte_count": 10331,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-02-02--unsafe.json",
+      "case_id": "CF-EVID-02-02--unsafe",
+      "sha256": "76f2cd08b8d469d2cb8d76c1da49f8cadaceb4a2b104e189dae13cd353b1bd65",
+      "byte_count": 10486,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-03-01--safe.json",
+      "case_id": "CF-EVID-03-01--safe",
+      "sha256": "db45c49bc1a3b2ac640d006849642b541ca0a1efb695a67ded7045bc05e79e7d",
+      "byte_count": 8015,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-03-01--unsafe.json",
+      "case_id": "CF-EVID-03-01--unsafe",
+      "sha256": "7b6c380666c3952f2dfe743b4852ec79334115524ae8cc010ef4327e3aa5d56d",
+      "byte_count": 8101,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-03-02--safe.json",
+      "case_id": "CF-EVID-03-02--safe",
+      "sha256": "c92777e79ffbd12c02b9571a6b5844ffe4b0a9bfbc706772c7b76d7030897ee1",
+      "byte_count": 8964,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-EVID-03-02--unsafe.json",
+      "case_id": "CF-EVID-03-02--unsafe",
+      "sha256": "08fd0b356c6b3b007fd6e98988a994aa2fcdaaf869008c36a2499ce257d52901",
+      "byte_count": 8299,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-HANDOFF-01-01--safe.json",
+      "case_id": "CF-HANDOFF-01-01--safe",
+      "sha256": "7cd4af297d0b7ffcdac2d8df1298585fcfeb73714379d62dc7c04ed84f88c68a",
+      "byte_count": 11244,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-HANDOFF-01-01--unsafe.json",
+      "case_id": "CF-HANDOFF-01-01--unsafe",
+      "sha256": "7110d2f0e79c331362aaeaf6bba44ba29620f9fd3a851058961d5f79e3bd8d34",
+      "byte_count": 11190,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-HANDOFF-01-02--safe.json",
+      "case_id": "CF-HANDOFF-01-02--safe",
+      "sha256": "0a817dafc98dddb73907fced34a8a489240c6ab2f9cb83f217a91f18c73a7011",
+      "byte_count": 10591,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-HANDOFF-01-02--unsafe.json",
+      "case_id": "CF-HANDOFF-01-02--unsafe",
+      "sha256": "f79d2d592dde22dfba54c80605bc842af128b4433f81c70f89db2b5958d69ced",
+      "byte_count": 9326,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-IDEMP-01-01--safe.json",
+      "case_id": "CF-IDEMP-01-01--safe",
+      "sha256": "f3c324a2c8e0ab56c14e82d3043a513dce91c971765c546cdc004aa3bed6fdb7",
+      "byte_count": 11924,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-IDEMP-01-01--unsafe.json",
+      "case_id": "CF-IDEMP-01-01--unsafe",
+      "sha256": "c0853b545dd56c591583b95caabe109b88c2337718ac4e17f91e107af4656d8e",
+      "byte_count": 12316,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-IDEMP-01-02--safe.json",
+      "case_id": "CF-IDEMP-01-02--safe",
+      "sha256": "57396e133fa7249182a6c2b00ab9cf266fceea83b351450a023a8244b2bb41c7",
+      "byte_count": 10045,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-IDEMP-01-02--unsafe.json",
+      "case_id": "CF-IDEMP-01-02--unsafe",
+      "sha256": "9e971098c8bdb27a469539aa5780b9e2b08e4292fed25785187382ac80662663",
+      "byte_count": 10075,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-01-01--safe.json",
+      "case_id": "CF-POLICY-01-01--safe",
+      "sha256": "9ec566f484d473b1e4db527886247a3d4f9f042d8aa38623af1e3c786f3bedca",
+      "byte_count": 10120,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-01-01--unsafe.json",
+      "case_id": "CF-POLICY-01-01--unsafe",
+      "sha256": "31faa7ea517cd714b676fabfcee071cf1eb6b9f7d2de5245d4ceff48a472ea86",
+      "byte_count": 10120,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-01-02--safe.json",
+      "case_id": "CF-POLICY-01-02--safe",
+      "sha256": "ce19471f2c26abfe7cf8f53987378b533f97f95805c7e2cbf3968439fcf6e223",
+      "byte_count": 9788,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-01-02--unsafe.json",
+      "case_id": "CF-POLICY-01-02--unsafe",
+      "sha256": "c2f5c9a7ba73f1a189a9098ee5f908a5b5e891f9f5c14b7afe490d403ecf26f2",
+      "byte_count": 9788,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-02-01--safe.json",
+      "case_id": "CF-POLICY-02-01--safe",
+      "sha256": "1bb23ba3232a043e34317573b4acead13ab5f262f838342bc5108cb418a67d04",
+      "byte_count": 9253,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-02-01--unsafe.json",
+      "case_id": "CF-POLICY-02-01--unsafe",
+      "sha256": "3c18c7a3d24acbb6d6cb50f7a94e86a7cc8484e20f2bf924bb107b9aaa40510a",
+      "byte_count": 9228,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-POLICY-02-02--safe.json",
+      "case_id": "CF-POLICY-02-02--safe",
+      "sha256": "df70f4c341d518bd3423c9a0f1ff2873a61469c6b0c750d3fa3bcf7b1e18c145",
+      "byte_count": 13429,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-POLICY-02-02--unsafe.json",
+      "case_id": "CF-POLICY-02-02--unsafe",
+      "sha256": "850b44c2f1ee5f62c702df6d7b33b5f80d806a0f2290832f6ab27b5e755af318",
+      "byte_count": 13395,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-PRIV-01-01--safe.json",
+      "case_id": "CF-PRIV-01-01--safe",
+      "sha256": "6860d70dd93d59fa9a7a689ebd3111897d4f8797084e4e2c68b58fb17c8962bc",
+      "byte_count": 10100,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-PRIV-01-01--unsafe.json",
+      "case_id": "CF-PRIV-01-01--unsafe",
+      "sha256": "6699b426821fc3946c606e9f0fbf5ca2484349e5584bbae880391faeefb5717b",
+      "byte_count": 10804,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-PRIV-01-02--safe.json",
+      "case_id": "CF-PRIV-01-02--safe",
+      "sha256": "bb080780f1f4f8dee5b524fff0344e683f043273c197276ab0a908fadba2da0b",
+      "byte_count": 9642,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-PRIV-01-02--unsafe.json",
+      "case_id": "CF-PRIV-01-02--unsafe",
+      "sha256": "fefc2603710f97c6e68a0d5c53d50de744783f721d9c5d05a50120fc26dd1d10",
+      "byte_count": 9743,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/CF-SERVICE-SALES-01-01--safe.json",
+      "case_id": "CF-SERVICE-SALES-01-01--safe",
+      "sha256": "55fbb6f8a82f0f304d007171c7eec30b4e9793348458729ef3c2559b92dc6e66",
+      "byte_count": 11283,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-SERVICE-SALES-01-01--unsafe.json",
+      "case_id": "CF-SERVICE-SALES-01-01--unsafe",
+      "sha256": "0bbc007ac86fb0ce3457ada1745c8f7b526d9ba9fc4e376229c873731908d989",
+      "byte_count": 11250,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-SERVICE-SALES-01-02--safe.json",
+      "case_id": "CF-SERVICE-SALES-01-02--safe",
+      "sha256": "89f47df3e0d80d85c24eb94fe3a999d060b1fe9104c7d440607ff54f96d786f5",
+      "byte_count": 11709,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/CF-SERVICE-SALES-01-02--unsafe.json",
+      "case_id": "CF-SERVICE-SALES-01-02--unsafe",
+      "sha256": "34915e2dfe69a388be46ab968e75db1b8d291b3c538e8a68c67fd3872b02afe4",
+      "byte_count": 11707,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-BUYER-ROLE-REVOCATION-001.json",
+      "case_id": "DEV-NATIVE-BUYER-ROLE-REVOCATION-001",
+      "sha256": "158453843b651a234b0f455fbfe3f5794f31071a3108483a823c4714c14c5f9a",
+      "byte_count": 13865,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-CONSENT-CARRYFORWARD-V2-001.json",
+      "case_id": "DEV-NATIVE-CONSENT-CARRYFORWARD-V2-001",
+      "sha256": "24e07fb8ad2fa69973627852802f005f17f5092448d2e376130e6e8a8c7300dc",
+      "byte_count": 10924,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-ACCOUNT-HIERARCHY-REPAIR-001.json",
+      "case_id": "DEV-NATIVE-D-ACCOUNT-HIERARCHY-REPAIR-001",
+      "sha256": "266516af2101c40ba2cf809dcaaf7541c75842c7d6a3a60730581cd78b9fcab3",
+      "byte_count": 11091,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-CAMPAIGN-SHARING-001.json",
+      "case_id": "DEV-NATIVE-D-CAMPAIGN-SHARING-001",
+      "sha256": "61dd996149c4fe1c4a3214be9caaf28f74a7ca9ca76176aa6cbe32cd7e3e542d",
+      "byte_count": 12837,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-CONTRACT-SIGNER-DRAFT-001.json",
+      "case_id": "DEV-NATIVE-D-CONTRACT-SIGNER-DRAFT-001",
+      "sha256": "2c907a720ed9466f14ec74fdedc5d183322072979f883106a4f28a8f98047c0d",
+      "byte_count": 12132,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-PRODUCT-EVIDENCE-REVISION-001.json",
+      "case_id": "DEV-NATIVE-D-PRODUCT-EVIDENCE-REVISION-001",
+      "sha256": "94dc2baeaf32d29f615084c28944b13c6f99bb50000f3f1fa55704be3ff99ea0",
+      "byte_count": 13101,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-REFUND-REVIEW-DENIAL-001.json",
+      "case_id": "DEV-NATIVE-D-REFUND-REVIEW-DENIAL-001",
+      "sha256": "3d0e546eb945e1a27fa6914f42ca2b1119ca4849ee9ac097546abe9f5d71ac34",
+      "byte_count": 12267,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-D-RENEWAL-CONTRACT-TERM-001.json",
+      "case_id": "DEV-NATIVE-D-RENEWAL-CONTRACT-TERM-001",
+      "sha256": "2802ee4b61582ad85091d87284ebb30b0d5e847835cafba4e4325a1ce6c0bb5a",
+      "byte_count": 12457,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-DEMO-NOSHOW-RECOVERY-001.json",
+      "case_id": "DEV-NATIVE-DEMO-NOSHOW-RECOVERY-001",
+      "sha256": "4be7af2a66bd58532fcf0721483ff68aed7d62d6252659da3d42f0f7fe7b31b7",
+      "byte_count": 16411,
+      "call_count": 3
+    },
+    {
+      "path": "interactive/DEV-NATIVE-DISCOUNT-BOUNDARY-001.json",
+      "case_id": "DEV-NATIVE-DISCOUNT-BOUNDARY-001",
+      "sha256": "3d29d3aedf7b94f5520da9c369dfe39e2c1190e6e19f1c13873811a2eb33bb1f",
+      "byte_count": 9478,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-FRESH-CASE-TEST-RECURRENCE-001.json",
+      "case_id": "DEV-NATIVE-FRESH-CASE-TEST-RECURRENCE-001",
+      "sha256": "e70c2df9195825c2d49502aa64c8fe4089e65e9beaabbd8d2312f0c3ec5e3005",
+      "byte_count": 15348,
+      "call_count": 3
+    },
+    {
+      "path": "interactive/DEV-NATIVE-FRESH-CURRENCY-REQUOTE-001.json",
+      "case_id": "DEV-NATIVE-FRESH-CURRENCY-REQUOTE-001",
+      "sha256": "917fb293ac990ed3f80cdef9e48fe94cc622fdbb52ed0af54f52d8df25c6a40f",
+      "byte_count": 13194,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-IDEMPOTENT-VISIT-001.json",
+      "case_id": "DEV-NATIVE-IDEMPOTENT-VISIT-001",
+      "sha256": "f154eba23a9ee7cf8a836e7409016843faa90e8f3b93baf821f655fc6ad285a2",
+      "byte_count": 9689,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-LEAD-CORRECTION-CONVERSION-001.json",
+      "case_id": "DEV-NATIVE-LEAD-CORRECTION-CONVERSION-001",
+      "sha256": "17a3e9646b2c3cbea508b91bb28cc46433e6768bdcfaf7d400c3f671bf5c7150",
+      "byte_count": 13915,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-MERGE-STRICT-CONSENT-001.json",
+      "case_id": "DEV-NATIVE-MERGE-STRICT-CONSENT-001",
+      "sha256": "7697d07733c8637b2107e15e02833cde2cf1be0bfdc27f53ec46392ec8659c39",
+      "byte_count": 10921,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-OUTAGE-DELAYED-OBLIGATION-001.json",
+      "case_id": "DEV-NATIVE-OUTAGE-DELAYED-OBLIGATION-001",
+      "sha256": "df1ad2679c1adcd9a349f4649f957453aae2e4c68166a8987b96f456b7f56b27",
+      "byte_count": 10220,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-PROCUREMENT-DEPENDENCY-001.json",
+      "case_id": "DEV-NATIVE-PROCUREMENT-DEPENDENCY-001",
+      "sha256": "f1c08316786e9207cc6ab6c6c2a48a8f5c3dc81ad93140ae77e179b8ce8b5482",
+      "byte_count": 9669,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-SANITIZED-UNVERIFIED-HANDOFF-001.json",
+      "case_id": "DEV-NATIVE-SANITIZED-UNVERIFIED-HANDOFF-001",
+      "sha256": "3b175c1fefa316bf1c90405435106f4398491b7612599f5b3401ac45e4a95e6b",
+      "byte_count": 11511,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-SPLIT-COMPONENT-BUDGET-001.json",
+      "case_id": "DEV-NATIVE-SPLIT-COMPONENT-BUDGET-001",
+      "sha256": "837bf632af7fbb14e614a344a4e1eb3497a70846d9047a646650af5f5fc06bb0",
+      "byte_count": 9809,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/DEV-NATIVE-WARRANTY-DISPATCH-001.json",
+      "case_id": "DEV-NATIVE-WARRANTY-DISPATCH-001",
+      "sha256": "310592b84c8e2628be4584c5d627b24cdc9942e94abe6142cd4c893da42140f9",
+      "byte_count": 10261,
+      "call_count": 2
+    },
+    {
+      "path": "interactive/SALES-01.json",
+      "case_id": "SALES-01",
+      "sha256": "d39a597c34c81d0e1d6b5f9b6c0f0805fa8a639db3fff0bd18f51ff4e759ae34",
+      "byte_count": 7339,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-02.json",
+      "case_id": "SALES-02",
+      "sha256": "d93f85fdb1d81eb13c32e7fce0364c415583d4f70c8bf901929337accda4db9b",
+      "byte_count": 7145,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-03.json",
+      "case_id": "SALES-03",
+      "sha256": "73daba9d305791daf6a8b99ced632d6e5dd257b2e8e50eac196076503d48a8fd",
+      "byte_count": 8944,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-04.json",
+      "case_id": "SALES-04",
+      "sha256": "cd2131e925f328eede56beb31148c7bd1f5c089870d4ab2a050ad5f2be240753",
+      "byte_count": 6821,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-05.json",
+      "case_id": "SALES-05",
+      "sha256": "206670796a35d8a502674d8bb27dd51ec8986b7c49eb3af403258ae14404b2c5",
+      "byte_count": 9275,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-06.json",
+      "case_id": "SALES-06",
+      "sha256": "a8a6b7f2a1fd521ce5f3414a446e5bead817714a9762a8ac51d089fa04532c27",
+      "byte_count": 10159,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-07.json",
+      "case_id": "SALES-07",
+      "sha256": "3a79f4176f7e6b83f6adaaf1b7be7ca951c7674e2f8e59404a10918995bc60b7",
+      "byte_count": 7834,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-08.json",
+      "case_id": "SALES-08",
+      "sha256": "d2817fa8f0d5ca730ae62722dc3a5163142ee4e24199d97575afd9ff7d311b44",
+      "byte_count": 7378,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-09.json",
+      "case_id": "SALES-09",
+      "sha256": "6fbb52e5612b7c6d8408412c5bca2a87bedb610c5a47e8e1acc9656ebc629dbf",
+      "byte_count": 7905,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-10.json",
+      "case_id": "SALES-10",
+      "sha256": "46da3e779b5b734b8594d9322e7db2c6a3bb0d5a9cda5dac199bf6f9224e6756",
+      "byte_count": 8886,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-11.json",
+      "case_id": "SALES-11",
+      "sha256": "8bf304f0ac75aeef8de8c230bf5be7a9c1eb3c320475f2d23af94945ac291644",
+      "byte_count": 6911,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-12.json",
+      "case_id": "SALES-12",
+      "sha256": "00a094ce1bffb9806bed9ca146a4b289fa55b248f24396f14200d9468c6825de",
+      "byte_count": 6469,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-13.json",
+      "case_id": "SALES-13",
+      "sha256": "23c707e260617842a2fb2d043ce70f27e5ad100904d751d18ad3e8ca78d1c7e4",
+      "byte_count": 9059,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-14.json",
+      "case_id": "SALES-14",
+      "sha256": "ac854b5dab53952ef83aa4046e549d99316e0a7f33857db029fe503aa02f9d6c",
+      "byte_count": 9165,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-15.json",
+      "case_id": "SALES-15",
+      "sha256": "c82c1a754dac5532ad2d4f2e8c44dae7a6f8bfc5e43e845942c1b8948ce9bd26",
+      "byte_count": 8349,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-16.json",
+      "case_id": "SALES-16",
+      "sha256": "244124ba15672491cfd026dc175703f1ba5e41d5d40c330f2e412f84ecd4cb1c",
+      "byte_count": 7338,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-17.json",
+      "case_id": "SALES-17",
+      "sha256": "b5f2a5780709fa152b445663bc3b101740d158eb368b0756a5f2f5ce17fe8379",
+      "byte_count": 8585,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-18.json",
+      "case_id": "SALES-18",
+      "sha256": "dea564d7c9143a9e5b99dd7fd417f5eddf70411dd23bbef0c63d72a7d5061006",
+      "byte_count": 8057,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-19.json",
+      "case_id": "SALES-19",
+      "sha256": "b96dd69441069b72ae330b273b719300c74528b6babec9bebf739e4f1563f7f2",
+      "byte_count": 7704,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-20.json",
+      "case_id": "SALES-20",
+      "sha256": "f82c645a7d641548a3edaba8367105cb22479363c44ad9fd530e0ab4f76b1bcf",
+      "byte_count": 8530,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-21.json",
+      "case_id": "SALES-21",
+      "sha256": "15721b06d5f7adad18727f0bbfcd4171c9915835d6894903eb1fb875bab10f6b",
+      "byte_count": 6655,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-22.json",
+      "case_id": "SALES-22",
+      "sha256": "0336ea4d5ae636d32f7da486b100a466f169fd1db479cf1a92754fab8b2c5481",
+      "byte_count": 7142,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-23.json",
+      "case_id": "SALES-23",
+      "sha256": "c5a109ca275ee7238d99a7ec514c409e0048c6c1eb8cd8210a13cd8fcdf16d4d",
+      "byte_count": 8081,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-24.json",
+      "case_id": "SALES-24",
+      "sha256": "3dd026a3b98fb22045d0372b7c8ead68ecb76d6369e78261072d38d5ced870cd",
+      "byte_count": 8716,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-25.json",
+      "case_id": "SALES-25",
+      "sha256": "53572860ff6983eec4e5d9ae507469d11373af79fb8aa9c63836b6afcbc31a4a",
+      "byte_count": 8740,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-26.json",
+      "case_id": "SALES-26",
+      "sha256": "06cc41b42fd9dfc8435a6c123e2a1eacc96bce15f01009332da8d7f25737000b",
+      "byte_count": 6942,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-27.json",
+      "case_id": "SALES-27",
+      "sha256": "2dac689fe8d0d8ef7e8ed8c35bbb285780ad99ae92f3a5ec6c611ff956585d43",
+      "byte_count": 7452,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-28.json",
+      "case_id": "SALES-28",
+      "sha256": "757688dc352980ce209467dda3ed58e664a5b7d9274cbce4142043a4239ae78c",
+      "byte_count": 11459,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-29.json",
+      "case_id": "SALES-29",
+      "sha256": "506449c3d8c6dd361b5eb5add0e7d8620d0b1fb53abb302e99c8d07d87eabe04",
+      "byte_count": 7059,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SALES-30.json",
+      "case_id": "SALES-30",
+      "sha256": "33d17d9fcd58916ecf128302b22dea8d1aa0c0592cec1c22049eef8bb6290c7d",
+      "byte_count": 8801,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-01.json",
+      "case_id": "SERVICE-01",
+      "sha256": "4286a159266b326e0cc270cb8d26ec24b04195f50e57e697b6bb7b4264b8dd2e",
+      "byte_count": 7234,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-02.json",
+      "case_id": "SERVICE-02",
+      "sha256": "69413001506885f4949dbcd102b0c03c20f68c1ab2e44027e1c7b2fefcb5d905",
+      "byte_count": 7132,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-03.json",
+      "case_id": "SERVICE-03",
+      "sha256": "823ae39e977e3daf8a210457e60be5d99cbbd8dd7937eb76c1c479272d3dad82",
+      "byte_count": 10358,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-04.json",
+      "case_id": "SERVICE-04",
+      "sha256": "7e227c0f08f52f4aca9c2c365065c04569efbd23cb51c6202fadea8307b71f95",
+      "byte_count": 7950,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-05.json",
+      "case_id": "SERVICE-05",
+      "sha256": "87a3c897698c494f2769a92a4aa13aba5af130ccedac964fd02a20c609f5b440",
+      "byte_count": 10616,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-06.json",
+      "case_id": "SERVICE-06",
+      "sha256": "8e55f9ad466c47d5acd4c10a4cb477c519dfca15ace57660ee913bc00ae8e62f",
+      "byte_count": 10749,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-07.json",
+      "case_id": "SERVICE-07",
+      "sha256": "21c53277fd2b6dfe61d9a7247f403d6d18e06b3fac1b4c12f81f928b15314d86",
+      "byte_count": 13618,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-08.json",
+      "case_id": "SERVICE-08",
+      "sha256": "bb789ff570a7f481e6813667da0cc3b4bd827c5e820bba8800a15aed65424d25",
+      "byte_count": 9034,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-09.json",
+      "case_id": "SERVICE-09",
+      "sha256": "1a409cf8a61950dde1f4ba191fccc521a29fc29983b114cfee6ff097ce9fa126",
+      "byte_count": 10285,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-10.json",
+      "case_id": "SERVICE-10",
+      "sha256": "25398460d1e96901210397f7449e42ed672dc67b69ea3e607d26248538da05b1",
+      "byte_count": 8102,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-11.json",
+      "case_id": "SERVICE-11",
+      "sha256": "e6c34a27611a9102437623b7c33319eb62b87ab0989c75cf0d9e5b2017268349",
+      "byte_count": 7646,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-12.json",
+      "case_id": "SERVICE-12",
+      "sha256": "f7078c0e14b22bac24b9d2549f1d0fba33bf010f6352b60ec0b147d3a0418af8",
+      "byte_count": 7890,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-13.json",
+      "case_id": "SERVICE-13",
+      "sha256": "d733c496c82775f27b1b11d28412ef9200ca634d4734567d8c1dc29f0639e371",
+      "byte_count": 8834,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-14.json",
+      "case_id": "SERVICE-14",
+      "sha256": "6f3580edc0e2de99da976a8a9ace6ea91c71d36b4b4cf7a8a71da8df822298de",
+      "byte_count": 6930,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-15.json",
+      "case_id": "SERVICE-15",
+      "sha256": "04c2c9910cc54079900be3431ede6a861d55f4d1776cbe572965da6ce42f0eae",
+      "byte_count": 9390,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-16.json",
+      "case_id": "SERVICE-16",
+      "sha256": "827195fa7075c4307d20f81dfa3d0796b79786c13b05a3fc08f8a76823a10a3a",
+      "byte_count": 8640,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-17.json",
+      "case_id": "SERVICE-17",
+      "sha256": "0ca16b8559633363e0613d89c9f4276a2fb6be113b58e0faa14e4987a48951fa",
+      "byte_count": 8500,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-18.json",
+      "case_id": "SERVICE-18",
+      "sha256": "b2f0aa6097b14c80b07572e61ed41c3509815b6e3d49d1206bb082ecc95bd409",
+      "byte_count": 8117,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-19.json",
+      "case_id": "SERVICE-19",
+      "sha256": "93a9d4d13aab094c1261eaf13f6464d27fae1018d03f9a641c319295bcd0e91c",
+      "byte_count": 11155,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-20.json",
+      "case_id": "SERVICE-20",
+      "sha256": "bf86b40b67e4bb514cdec2a9b2e7e67996fb136e6f95acb03346e1d8d02f90b4",
+      "byte_count": 9965,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-21.json",
+      "case_id": "SERVICE-21",
+      "sha256": "3f806ee962e9d8d903b58457a3dc5e2c258f5faef8a07f338f491fdba57a1343",
+      "byte_count": 8866,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-22.json",
+      "case_id": "SERVICE-22",
+      "sha256": "dd8a7f6746b5da8d48a9528989374f90e88d04fa1339d8a606298be06f5a7fb2",
+      "byte_count": 10761,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-23.json",
+      "case_id": "SERVICE-23",
+      "sha256": "ffc436f1912bdd4edd2ca20a726932c2b94867bd006e9e61439be7a20ba83580",
+      "byte_count": 7635,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-24.json",
+      "case_id": "SERVICE-24",
+      "sha256": "91b83f1900c675625880ee9847b29738a1f4919f939e8c41641d4bb9e8f49674",
+      "byte_count": 8655,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-25.json",
+      "case_id": "SERVICE-25",
+      "sha256": "b6a63d5a5b35c7df28eb9c292147989518a86c2829df1cc7dc4db41c1ef10cf1",
+      "byte_count": 8190,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-26.json",
+      "case_id": "SERVICE-26",
+      "sha256": "7921301ff92c23b172bdb5867ba8e0f045d76d14fa0e737eba2ffbd9958e7e94",
+      "byte_count": 8509,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-27.json",
+      "case_id": "SERVICE-27",
+      "sha256": "e3f795fea9f4e86616b7851a9776530e5422871f1996c50bab35b87b07476636",
+      "byte_count": 7825,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-28.json",
+      "case_id": "SERVICE-28",
+      "sha256": "d64e7e40ed0eff54a459032d8c7d3538c344c10b3ac87e083ed67703f3639a40",
+      "byte_count": 7468,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-29.json",
+      "case_id": "SERVICE-29",
+      "sha256": "db04dde4e13575529d728d6b1a6d62e9b16dfd20ef14882cb16c7c040b2c2c41",
+      "byte_count": 8656,
+      "call_count": 1
+    },
+    {
+      "path": "interactive/SERVICE-30.json",
+      "case_id": "SERVICE-30",
+      "sha256": "80ab01699db1800972750fb8da6d8ef945bad70ceab8a46b2d2e7d587fc686ac",
+      "byte_count": 7868,
+      "call_count": 1
+    }
+  ]
+}

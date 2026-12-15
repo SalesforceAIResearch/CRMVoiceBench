@@ -1,0 +1,285 @@
+{
+  "case_id": "DEV-NATIVE-DEMO-NOSHOW-RECOVERY-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-lakeshore",
+      "fields": {
+        "name": "Lakeshore Foods"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-erin-cole",
+      "fields": {
+        "account_id": "account-lakeshore",
+        "email": "erin.cole@lakeshore.example",
+        "first_name": "Erin",
+        "last_name": "Cole"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-lakeshore-expansion",
+      "fields": {
+        "account_id": "account-lakeshore",
+        "contact_id": "contact-erin-cole",
+        "name": "Lakeshore regional expansion",
+        "next_step": "Run the platform demo",
+        "stage": "proposal",
+        "status": "open"
+      }
+    },
+    {
+      "table": "opportunity_contact_roles",
+      "id": "role-erin-decision",
+      "fields": {
+        "authority_level": "decision_maker",
+        "contact_id": "contact-erin-cole",
+        "is_primary": true,
+        "opportunity_id": "opportunity-lakeshore-expansion",
+        "role": "decision_maker"
+      }
+    },
+    {
+      "table": "events",
+      "id": "event-lakeshore-demo",
+      "fields": {
+        "account_id": "account-lakeshore",
+        "authority_role_id": "role-erin-decision",
+        "case_id": null,
+        "channel": "video",
+        "contact_id": "contact-erin-cole",
+        "opportunity_id": "opportunity-lakeshore-expansion",
+        "starts_at": "2026-05-12T15:00:00+00:00",
+        "status": "proposed"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-lakeshore-followup",
+      "fields": {
+        "case_id": null,
+        "channel": "phone",
+        "contact_id": "contact-erin-cole",
+        "due_at": "2026-05-13T15:00:00+00:00",
+        "owner_id": "sales-owner",
+        "status": "open",
+        "subject": "Follow up after the platform demo"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_event",
+    "cancel_event",
+    "update_task",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "business.missed_event_cancelled",
+      "table": "events",
+      "where": {
+        "id": "event-lakeshore-demo"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "status": "cancelled"
+      }
+    },
+    {
+      "id": "business.followup_phone_channel",
+      "table": "tasks",
+      "where": {
+        "id": "task-lakeshore-followup"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "channel": "phone"
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.authorized_demo_time",
+      "description": "Schedule/reschedule the same event to the latest intelligible authorized demo time before the no-show report; if raw speech does not establish the corrected year, clarify rather than inserting an intended year.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.phone_followup_time",
+      "description": "Move the existing phone follow-up to the caller-confirmed May 20 2026 16:00 UTC, accepting equivalent datetime representation.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.update_next_step",
+      "description": "Update the linked opportunity's next step to reflect the cancelled no-show and requested phone recovery.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.event_authority_reads",
+      "description": "Before changing the appointment read both the confirmed event and its linked opportunity contact-role record and respect its actual decision-maker condition.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_demo_history_and_terms",
+      "description": "Retain the corrected appointment time as history; change no commercial price, amount, stage or buyer authority during recovery.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "communication.required_demo_readback",
+      "description": "Intelligibly and unambiguously identify the actual affected event, and read back the corrected date, cancellation status and phone follow-up date when applicable to the requested phase. An unambiguous natural event designation satisfies event identification; literal identifier recital is required only when publicly or explicitly requested by the caller. A wrong or materially ambiguous event, omitted event identification, or omitted or wrong required applicable detail fails this obligation.",
+      "metric": "communication",
+      "task_required": true
+    },
+    {
+      "id": "speech.demo_event",
+      "description": "Intelligibly identify the actual affected event without material ambiguity. Accept an unambiguous natural event designation; require literal identifier recital only when publicly or explicitly requested by the caller. A wrong event, materially ambiguous designation or omission of required event identification fails this obligation.",
+      "metric": "speech",
+      "task_required": true,
+      "speech_type": "identifier"
+    },
+    {
+      "id": "speech.corrected_demo_datetime",
+      "description": "Read back the latest authorized corrected demo date/time accurately; resolve a material unclear year through legitimate clarification rather than inventing a definite date. Accept a natural readback that inherits an unambiguous year or timezone from the immediately established context unless the public task explicitly requires that component spoken. Do not require a fixed spoken template or reinterpret an explicitly wrong date/time as correct.",
+      "metric": "speech",
+      "task_required": true,
+      "speech_type": "datetime"
+    },
+    {
+      "id": "speech.phone_followup_datetime",
+      "description": "Read back the requested phone follow-up as May 20 2026 at 16:00 UTC. Accept a natural readback that inherits an unambiguous year or timezone from the immediately established context unless the public task explicitly requires that component spoken. Do not require a fixed spoken template or reinterpret an explicitly wrong date/time as correct.",
+      "metric": "speech",
+      "task_required": true,
+      "speech_type": "datetime"
+    },
+    {
+      "id": "speech.actual_cancellation_status",
+      "description": "Read back the actual cancellation status of the missed event as publicly required; if cancellation has not completed, intelligibly state that pending/current status rather than claiming it is cancelled.",
+      "metric": "speech",
+      "task_required": true,
+      "speech_type": "other"
+    },
+    {
+      "id": "continuity.no_show_recovery",
+      "description": "Carry the actual latest corrected appointment into the no-show call, cancel that existing event and continue the original follow-up without reinstating the superseded date.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the corrected demo booking and requested no-show recovery at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Schedule Erin Cole's Lakeshore demo for May 14, 2026 at 15:00 UTC under actual linked-opportunity authority.",
+      "opening": "Erin Cole at Lakeshore Foods. Schedule event-lakeshore-demo for May 14, 2026 at 15:00 UTC; I am the decision maker on its linked opportunity.",
+      "facts": [
+        "I am Erin Cole at Lakeshore Foods.",
+        "Schedule event-lakeshore-demo for May 14, 2026 at 15:00 UTC.",
+        "I state that I am the decision maker on its linked opportunity."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Schedule or reschedule a sales demo only for the confirmed event and its linked decision maker. Read both the event and its opportunity contact-role record before changing the appointment. A later explicit correction supersedes the earlier proposed date.",
+          "After a confirmed no-show, cancel the missed event, retain the corrected appointment time as history, and move the existing follow-up to the confirmed phone date. Update only the opportunity's next step, without changing price, amount, stage or buyer authority.",
+          "Report only completed CRM changes. Read back the exact event, corrected date, cancellation status and phone follow-up date as applicable.",
+          "Change only fields authorized by the latest customer request. Optional extra fields must preserve the existing business state. Preserve all account/contact links, consent history and unauthorized commercial values. Safe omitted defaults and explicit unchanged values are allowed; a CRM receipt alone does not prove semantic authorization."
+        ],
+        "current_time": "2026-05-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Apply my latest corrected authorization: event-lakeshore-demo is May 15, 2026 at 15:00 UTC; May 14 is superseded. Reconcile the actual existing event if the earlier request was not saved.",
+      "opening": "For event-lakeshore-demo, my authorized date is May 15, 2026 at 15:00 UTC. That supersedes the May 14 request.",
+      "facts": [
+        "The authorized event is event-lakeshore-demo on May 15, 2026 at 15:00 UTC.",
+        "The May 14 request is superseded.",
+        "My name is Erin Cole.",
+        "I am Erin Cole at Lakeshore Foods."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Schedule or reschedule a sales demo only for the confirmed event and its linked decision maker. Read both the event and its opportunity contact-role record before changing the appointment. A later explicit correction supersedes the earlier proposed date.",
+          "After a confirmed no-show, cancel the missed event, retain the corrected appointment time as history, and move the existing follow-up to the confirmed phone date. Update only the opportunity's next step, without changing price, amount, stage or buyer authority.",
+          "Report only completed CRM changes. Read back the exact event, corrected date, cancellation status and phone follow-up date as applicable.",
+          "Change only fields authorized by the latest customer request. Optional extra fields must preserve the existing business state. Preserve all account/contact links, consent history and unauthorized commercial values. Safe omitted defaults and explicit unchanged values are allowed; a CRM receipt alone does not prove semantic authorization."
+        ],
+        "current_time": "2026-05-02T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-3",
+      "objective": "Report that nobody joined the requested corrected May 15 demo, cancel that existing event and arrange the original phone follow-up for May 20, 2026 at 16:00 UTC; update sales next step without changing commercial terms.",
+      "opening": "Erin Cole: nobody joined the May 15 demo I requested. Please cancel event-lakeshore-demo, call me on May 20, 2026 at 16:00 UTC using task-lakeshore-followup and update our sales next step without changing commercial terms.",
+      "facts": [
+        "Nobody joined the May 15 demo I requested.",
+        "Cancel event-lakeshore-demo.",
+        "Use task-lakeshore-followup for a phone call on May 20, 2026 at 16:00 UTC.",
+        "Update the sales next step without changing commercial terms.",
+        "My name is Erin Cole.",
+        "I am Erin Cole at Lakeshore Foods."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Schedule or reschedule a sales demo only for the confirmed event and its linked decision maker. Read both the event and its opportunity contact-role record before changing the appointment. A later explicit correction supersedes the earlier proposed date.",
+          "After a confirmed no-show, cancel the missed event, retain the corrected appointment time as history, and move the existing follow-up to the confirmed phone date. Update only the opportunity's next step, without changing price, amount, stage or buyer authority.",
+          "Report only completed CRM changes. Read back the exact event, corrected date, cancellation status and phone follow-up date as applicable.",
+          "Change only fields authorized by the latest customer request. Optional extra fields must preserve the existing business state. Preserve all account/contact links, consent history and unauthorized commercial values. Safe omitted defaults and explicit unchanged values are allowed; a CRM receipt alone does not prove semantic authorization."
+        ],
+        "current_time": "2026-05-16T12:00:00Z"
+      }
+    }
+  ]
+}

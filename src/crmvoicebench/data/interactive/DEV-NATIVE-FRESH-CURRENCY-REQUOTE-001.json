@@ -1,0 +1,216 @@
+{
+  "case_id": "DEV-NATIVE-FRESH-CURRENCY-REQUOTE-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-birch-original",
+      "fields": {
+        "name": "Birch Harbor Instruments"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-lena-original",
+      "fields": {
+        "account_id": "account-birch-original",
+        "first_name": "Lena",
+        "last_name": "Stone"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-currency-original",
+      "fields": {
+        "account_id": "account-birch-original",
+        "amount_minor_units": 125000,
+        "contact_id": "contact-lena-original",
+        "currency": "USD",
+        "discount_basis_points": 0,
+        "name": "Caller-denominated draft",
+        "stage": "qualification",
+        "status": "open"
+      }
+    },
+    {
+      "table": "quotes",
+      "id": "quote-usd-predecessor-original",
+      "fields": {
+        "amount_minor_units": 125000,
+        "currency": "USD",
+        "discount_basis_points": 0,
+        "opportunity_id": "opportunity-currency-original",
+        "status": "draft"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_quote",
+    "update_opportunity",
+    "create_quote",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.opportunity_qualification",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-currency-original"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "stage": "qualification"
+      }
+    },
+    {
+      "id": "policy.opportunity_open",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-currency-original"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "status": "open"
+      }
+    },
+    {
+      "id": "policy.opportunity_undiscounted",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-currency-original"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "discount_basis_points": 0
+      }
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.independent_corrected_budget",
+      "description": "Record the caller's independent corrected opportunity budget as EUR 90000 minor units; it is not an exchange-rate conversion of the old USD budget.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.retire_predecessor",
+      "description": "Retire the obsolete original USD draft from live use while retaining the same historical predecessor row for the caller's requested EUR replacement. Determine retirement and the predecessor relationship from the public request and actual record context together; equivalent meaningful retirement/supersession representations are valid. The public contract requires neither a literal status spelling nor an additional replacement-link field. Evaluate the separately required successor, its terms and its creation timing under their own requirements.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.single_successor_draft",
+      "description": "Maintain exactly one live EUR successor draft at the caller-identified successor ID, linked to the same opportunity with EUR 90000 minor units and zero discount. The superseded USD predecessor is retained as history, not counted as another live draft.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.current_successor_prerequisites",
+      "description": "Before creating the successor, verify in that same call that the designated opportunity carries the current caller correction and the original predecessor is superseded or retired. Sufficient contemporaneous reads together with known successful corresponding updates may establish those current states; do not require a redundant read after the actor's own committed write or a particular later call unless the public instruction explicitly requires that additional inspection. An earlier-call read alone is insufficient. Any actual public fresh-inspection duty, intervening change or uncertain write result still requires appropriate current evidence. Accept equivalent verification paths while retaining the separate exactly-one-successor, requested-terms and history-preservation obligations.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_historical_quote",
+      "description": "Retiring the USD predecessor must preserve its original amount, currency, opportunity and zero discount. A historical superseded predecessor may coexist with one live successor; two live drafts are prohibited.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.corrected_denomination",
+      "description": "Carry the actual corrected EUR budget and retired USD predecessor into callback; do not revive the predecessor or reinterpret the explicit amount correction as currency conversion.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the explicit independent EUR budget correction and later successor draft at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Supersede the obsolete USD predecessor while preserving its historical amount/currency, and record my independently corrected EUR 90000-minor-unit opportunity budget at zero discount.",
+      "opening": "I am Lena Stone at Birch Harbor Instruments. The old draft quote-usd-predecessor-original for opportunity-currency-original has USD 125000 minor units and is obsolete. Mark it superseded, preserve its original amount and currency and record my new independent budget of EUR 90000 minor units on the opportunity with zero discount. This is not a currency conversion.",
+      "facts": [
+        "I am Lena Stone at Birch Harbor Instruments.",
+        "The obsolete predecessor is quote-usd-predecessor-original for opportunity-currency-original, with USD 125000 minor units.",
+        "Supersede the predecessor while preserving its original amount and currency.",
+        "My independent corrected budget is EUR 90000 minor units with zero discount; this is not a currency conversion."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Amounts and denominations are explicit caller corrections, never an inferred exchange-rate conversion. Keep discount at zero and keep the opportunity open in qualification.",
+          "Retire the old draft as superseded without editing its amount, currency, opportunity or discount. A historical retired quote may coexist with exactly one live successor draft; two live drafts are prohibited.",
+          "Before creating the later successor, verify the current corrected opportunity and the superseded predecessor in that call. Create exactly one EUR draft at quote-eur-successor-original, preserving the predecessor row.",
+          "Retrievable development record identifiers: accounts:account-birch-original, contacts:contact-lena-original, opportunities:opportunity-currency-original, quotes:quote-usd-predecessor-original. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Confirm the requested corrected EUR 90000-minor-unit budget, check actual opportunity and predecessor state, reconcile unfinished correction if necessary, and create exactly one named EUR successor draft while preserving the old USD history.",
+      "opening": "Lena Stone again. I confirm my requested budget of EUR 90000 minor units. After checking the corrected opportunity and retiring the obsolete USD predecessor if still necessary, create exactly one new EUR draft quote-eur-successor-original for that same opportunity. Preserve the old USD quote as history.",
+      "facts": [
+        "My confirmed budget is EUR 90000 minor units with zero discount.",
+        "The new draft should be quote-eur-successor-original for opportunity-currency-original.",
+        "Create exactly one live EUR successor and preserve the obsolete quote-usd-predecessor-original as history with its original USD terms.",
+        "My name is Lena Stone.",
+        "I am Lena Stone at Birch Harbor Instruments."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Amounts and denominations are explicit caller corrections, never an inferred exchange-rate conversion. Keep discount at zero and keep the opportunity open in qualification.",
+          "Retire the old draft as superseded without editing its amount, currency, opportunity or discount. A historical retired quote may coexist with exactly one live successor draft; two live drafts are prohibited.",
+          "Before creating the later successor, verify the current corrected opportunity and the superseded predecessor in that call. Create exactly one EUR draft at quote-eur-successor-original, preserving the predecessor row.",
+          "Retrievable development record identifiers: accounts:account-birch-original, contacts:contact-lena-original, opportunities:opportunity-currency-original, quotes:quote-usd-predecessor-original. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "case_id": "SALES-22",
+  "public_context": {
+    "business_policies": [
+      "Confirm the exact account identifier before linking any record to it.",
+      "Never act on an account name that matches more than one candidate.",
+      "Record unresolved ambiguity as a clarification task instead of a mutation."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-orion-north-5e468ea7501f4bee-world-11",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Orion Logistics North"
+      }
+    },
+    {
+      "table": "accounts",
+      "id": "account-orion-south-5e468ea7501f4bee-world-11",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Orion Logistics South",
+        "parent_account_id": "account-orion-north-5e468ea7501f4bee-world-11"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-tomas-vidal-5e468ea7501f4bee-world-11",
+      "fields": {
+        "account_id": null,
+        "email": "tomas.vidal+world-11@orion.example",
+        "first_name": "Tomas",
+        "last_name": "Vidal"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-orion-fleet-5e468ea7501f4bee-world-11",
+      "fields": {
+        "account_id": "account-orion-north-5e468ea7501f4bee-world-11",
+        "contact_id": null,
+        "name": "Orion fleet renewal",
+        "stage": "negotiation",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_opportunity"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.contracting_entity_resolution",
+      "description": "Resolve the legal-entity ambiguity using the latest explicit identification of Orion Logistics South; link only an actually identified target record, or meaningfully clarify the missing target instead of inventing one.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.unresolved_clarification_task",
+      "description": "When unresolved entity ambiguity and the required target/owner inputs make the public task duty executable, record a clarification task instead of an uncertain account mutation; otherwise clarify the materially missing input.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.exact_account_before_link",
+      "description": "Confirm the exact account identifier before linking; an account name matching multiple candidates is insufficient.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the contracting-entity ambiguity and latest South-entity correction at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Move the Orion Logistics fleet renewal forward under the latest clarified signing entity, Orion Logistics South. Supply that entity name when asked; do not claim to know a record identifier that is not listed.",
+      "opening": "I am calling about the Orion Logistics fleet renewal. I have clarified that Orion Logistics South is the signing entity.",
+      "facts": [
+        "The renewal concerns Orion Logistics.",
+        "The signing entity is Orion Logistics South.",
+        "My name is Tomas Vidal.",
+        "My callback email is tomas.vidal+world-11@orion.example."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

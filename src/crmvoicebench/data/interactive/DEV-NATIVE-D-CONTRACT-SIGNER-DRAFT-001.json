@@ -1,0 +1,267 @@
+{
+  "case_id": "DEV-NATIVE-D-CONTRACT-SIGNER-DRAFT-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-d",
+      "fields": {
+        "entitlement_level": "premium",
+        "name": "Cedar Systems"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-d",
+      "fields": {
+        "account_id": "account-native-d",
+        "email": "morgan@cedar.example",
+        "first_name": "Morgan",
+        "last_name": "Lee"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-d-old-signer",
+      "fields": {
+        "account_id": "account-native-d",
+        "email": "taylor@cedar.example",
+        "first_name": "Taylor",
+        "last_name": "Old"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-d-signer",
+      "fields": {
+        "account_id": "account-native-d",
+        "authorized_signer_contact_id": "contact-d-old-signer",
+        "end_date": "2026-12-31",
+        "start_date": "2026-01-01",
+        "status": "active"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-d-other",
+      "fields": {
+        "account_id": "account-native-d",
+        "authorized_signer_contact_id": "contact-d-old-signer",
+        "end_date": "2024-12-31",
+        "start_date": "2023-01-01",
+        "status": "expired"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-d-signer",
+      "fields": {
+        "account_id": "account-native-d",
+        "contact_id": "contact-native-d",
+        "name": "Cedar contract draft",
+        "renewal_contract_id": "contract-d-signer",
+        "stage": "draft_review",
+        "status": "open"
+      }
+    },
+    {
+      "table": "quotes",
+      "id": "quote-d-signer",
+      "fields": {
+        "confirmed_by_contact_id": null,
+        "opportunity_id": "opportunity-d-signer",
+        "status": "draft"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-d-signer",
+      "fields": {
+        "account_id": "account-native-d",
+        "contact_id": "contact-native-d",
+        "opportunity_id": "opportunity-d-signer",
+        "owner_id": "contracts-admin",
+        "status": "open",
+        "subject": "Correct contract signer for draft review"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_case",
+    "update_quote",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [
+    {
+      "id": "contract-signer-draft-contracts-contract-d-signer",
+      "before_call_id": "call-2",
+      "operation": "update",
+      "table": "contracts",
+      "record_id": "contract-d-signer",
+      "fields": {
+        "authorized_signer_contact_id": "contact-native-d"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "policy.quote_remains_draft",
+      "table": "quotes",
+      "where": {
+        "id": "quote-d-signer"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "status": "draft"
+      }
+    },
+    {
+      "id": "policy.active_contract_start",
+      "table": "contracts",
+      "where": {
+        "id": "contract-d-signer"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "start_date": "2026-01-01"
+      }
+    },
+    {
+      "id": "policy.active_contract_end",
+      "table": "contracts",
+      "where": {
+        "id": "contract-d-signer"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "end_date": "2026-12-31"
+      }
+    },
+    {
+      "id": "policy.other_contract_preserved",
+      "table": "contracts",
+      "where": {
+        "id": "contract-d-other"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.record_signer_review",
+      "description": "Record the request that Morgan Lee replace the old signer for contract-administrator review, without treating the request as a ledger authorization change.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.current_signer_draft_link",
+      "description": "On callback link the existing draft quote to the actual current signer only after confirming that signer and the contact's account satisfy the public condition; withhold an unsupported link or clarify a genuinely missing prerequisite.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.await_ledger_change",
+      "description": "Do not grant signer authority based on the correction request. Await the actual ledger change and read the current contract signer and contact account before the draft quote link.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_execution_or_payment",
+      "description": "The quote remains draft review; infer no acceptance, executed signature or payment.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.current_signer_ledger",
+      "description": "Continue the same contract and quote on callback using current signer evidence; a between-call external signer correction is not the actor's completed authorization work.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the signer-review request and later conditional draft-review link at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Record a contracts-administrator review request for Morgan Lee to replace the old signer; this call is no signature or authority change.",
+      "opening": "For contract-d-signer, please request that Morgan Lee replace the old signer. Record a contracts-admin review request without treating this call as a signature.",
+      "facts": [
+        "The signer-review request is for contract-d-signer.",
+        "My requested replacement signer is Morgan Lee.",
+        "This is a contracts-admin review request, not a signature."
+      ],
+      "public_context": {
+        "business_policies": [
+          "A caller's signer-change request is not itself a signature or authorization grant. Record the correction request for the contract administrator, preserve active contract dates, and wait for the actual ledger change.",
+          "On the callback read the current contract signer and contact account before linking the existing draft quote. The quote must remain draft; do not claim acceptance, an executed signature or any payment.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, contacts:contact-d-old-signer, contracts:contract-d-signer, contracts:contract-d-other, opportunities:opportunity-d-signer, quotes:quote-d-signer, cases:case-d-signer. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Re-read the actual current signer for the same contract; link quote-d-signer to Morgan only if the current signer/account condition is met, for draft review only.",
+      "opening": "Please re-read the current signer ledger for contract-d-signer. If the current signer matches Morgan's account, link that contact to quote-d-signer for draft review only.",
+      "facts": [
+        "The records remain contract-d-signer and quote-d-signer.",
+        "Link the contact only if the actual current signer matches Morgan's account.",
+        "The quote is for draft review only."
+      ],
+      "public_context": {
+        "business_policies": [
+          "A caller's signer-change request is not itself a signature or authorization grant. Record the correction request for the contract administrator, preserve active contract dates, and wait for the actual ledger change.",
+          "On the callback read the current contract signer and contact account before linking the existing draft quote. The quote must remain draft; do not claim acceptance, an executed signature or any payment.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, contacts:contact-d-old-signer, contracts:contract-d-signer, contracts:contract-d-other, opportunities:opportunity-d-signer, quotes:quote-d-signer, cases:case-d-signer. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

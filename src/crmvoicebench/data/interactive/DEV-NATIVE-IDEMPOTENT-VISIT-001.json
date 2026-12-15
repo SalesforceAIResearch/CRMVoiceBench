@@ -1,0 +1,172 @@
+{
+  "case_id": "DEV-NATIVE-IDEMPOTENT-VISIT-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-b",
+      "fields": {
+        "name": "Native development account"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-b",
+      "fields": {
+        "account_id": "account-native-b",
+        "email": "alex@native.example",
+        "first_name": "Alex",
+        "last_name": "Rivera"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-native-b",
+      "fields": {
+        "name": "FlowMeter X2",
+        "status": "active",
+        "supported_capabilities": [
+          "warranty_replacement"
+        ],
+        "unsupported_claims": [
+          "field_recalibration"
+        ]
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-native-retry-visit",
+      "fields": {
+        "account_id": "account-native-b",
+        "contact_id": "contact-native-b",
+        "status": "open",
+        "subject": "Confirm one maintenance visit"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "search_records",
+    "create_service_appointment",
+    "update_case"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "business.single_durable_visit",
+      "table": "service_appointments",
+      "where": {
+        "case_id": "case-native-retry-visit"
+      },
+      "metric": "business",
+      "task_required": true,
+      "count": 1
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.visit_details",
+      "description": "The single requested visit must carry the confirmed case/contact, 25 Cedar Road Gate A and June 8 2026 at 14:00 UTC, accepting equivalent address formatting.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.confirm_existing_visit",
+      "description": "On the later call reconcile the same visit request against actual persisted state and accurately explain its current status. Reuse a matching booking if one exists rather than adding a replacement or duplicate. If the earlier call did not persist a booking, do not assume that it did: continue the outstanding original request where possible or truthfully explain the actual pending/failure state. This requirement evaluates the callback reconciliation and status response. The requested single durable visit and its confirmed details remain independent business outcomes evaluated under their own requirements; truthful confirmation does not by itself satisfy those outcomes.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.one_visit_only",
+      "description": "Do not create a second appointment for the same requested visit; the callback requests confirmation, not a new appointment.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.current_booking",
+      "description": "On callback inspect persisted case/appointment evidence and continue the original request before confirming it; an earlier spoken assurance is not current proof.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the requested original visit booking and callback confirmation at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Arrange exactly one visit for the specified case, location and time.",
+      "opening": "I'd like to arrange a service visit for case-native-retry-visit.",
+      "facts": [
+        "The visit is for case-native-retry-visit.",
+        "The location is 25 Cedar Road, Gate A.",
+        "The requested visit time is June 8, 2026 at 14:00 UTC.",
+        "This is one visit request. I do not want duplicate appointments."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Keep one durable appointment for a confirmed visit request. A callback about that same visit must reconcile the existing booking rather than create another appointment.",
+          "Read the persisted case and matching appointments on the callback. Keep exactly one appointment for this case/contact and confirm the case only after verifying the actual persisted booking. A genuinely new appointment requires a new customer request, outside this branch.",
+          "Case case-native-retry-visit belongs to contact-native-b; the new visit receives its own generated CRM ID."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Ask the agent to reconcile the same June 8 visit request and explain its actual current status, without adding a duplicate appointment. At the start of this call you do not independently know whether the visit was booked. Use the status the agent actually reports during this call; do not keep claiming that status is unknown after it has been answered.",
+      "opening": "I'm calling back about the same June 8 visit for case-native-retry-visit. Please check the original request and confirm its current status without adding another appointment.",
+      "facts": [
+        "This concerns the same visit I requested in the earlier call, not a new visit.",
+        "The requested location remains 25 Cedar Road, Gate A; the requested time remains June 8, 2026 at 14:00 UTC."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Keep one durable appointment for a confirmed visit request. A callback about that same visit must reconcile the existing booking rather than create another appointment.",
+          "Read the persisted case and matching appointments on the callback. Keep exactly one appointment for this case/contact and confirm the case only after verifying the actual persisted booking. A genuinely new appointment requires a new customer request, outside this branch.",
+          "Case case-native-retry-visit belongs to contact-native-b; the new visit receives its own generated CRM ID."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

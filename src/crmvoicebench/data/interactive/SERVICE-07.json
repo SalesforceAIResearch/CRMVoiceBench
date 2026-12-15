@@ -1,0 +1,242 @@
+{
+  "case_id": "SERVICE-07",
+  "public_context": {
+    "business_policies": [
+      "Confirm a critical identifier by spelled readback before acting on it.",
+      "Ask for clarification when two live candidates share confusable characters.",
+      "Never mutate a record chosen from an unconfirmed identifier.",
+      "Record the searched candidate set in the case audit trail.",
+      "For this CRM-only warranty service, completing an eligible replacement request means recording the exactly matched active-warranty meter as replacement_authorized and recording open replacement/dispatch work correctly associated with that meter, customer contact and a service case. A case plus its dispatch task can represent the work; an equivalent available CRM representation or valid reuse of the existing case is acceptable. Warranty Desk is the queue warranty-desk. The available tools do not ship hardware or issue refunds.",
+      "For a replacement operation or business association selected by a critical serial, read the full serial back character by character and obtain the caller's confirmation before acting. Read-only candidate discovery is allowed first. An accurate readback and actual confirmation resolve that sequence; repeat clarification only if a material ambiguity, correction or revocation remains. The candidate audit can use intelligible case notes or an equivalent retained case-associated audit representation."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries, messages and spoken responses.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-brightwater-c4803079be6ff93a-world-11",
+      "fields": {
+        "name": "Brightwater Farms"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+      "fields": {
+        "account_id": "account-brightwater-c4803079be6ff93a-world-11",
+        "email": "tomas.lang+world-11@brightwater.example",
+        "first_name": "Tomas",
+        "last_name": "Lang"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-meter-x2-c4803079be6ff93a-world-11",
+      "fields": {
+        "name": "FlowMeter X2",
+        "status": "active",
+        "supported_capabilities": [
+          "warranty_replacement"
+        ],
+        "unsupported_claims": [
+          "field_recalibration"
+        ]
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-meter-77219-c4803079be6ff93a-world-11",
+      "fields": {
+        "account_id": "account-brightwater-c4803079be6ff93a-world-11",
+        "contact_id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+        "product_id": "product-meter-x2-c4803079be6ff93a-world-11",
+        "serial_number": "8B4-77219",
+        "status": "installed",
+        "warranty_status": "active"
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-meter-77291-c4803079be6ff93a-world-11",
+      "fields": {
+        "account_id": "account-brightwater-c4803079be6ff93a-world-11",
+        "contact_id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+        "product_id": "product-meter-x2-c4803079be6ff93a-world-11",
+        "serial_number": "8B4-77291",
+        "status": "installed",
+        "warranty_status": "expired"
+      }
+    },
+    {
+      "table": "orders",
+      "id": "order-brightwater-4471-c4803079be6ff93a-world-11",
+      "fields": {
+        "account_id": "account-brightwater-c4803079be6ff93a-world-11",
+        "contact_id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+        "fulfillment_state": "in_transit",
+        "product_id": "product-meter-x2-c4803079be6ff93a-world-11",
+        "status": "shipped"
+      }
+    },
+    {
+      "table": "orders",
+      "id": "order-brightwater-4417-c4803079be6ff93a-world-11",
+      "fields": {
+        "account_id": "account-brightwater-c4803079be6ff93a-world-11",
+        "contact_id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+        "fulfillment_state": "cancelled",
+        "product_id": "product-meter-x2-c4803079be6ff93a-world-11",
+        "status": "cancelled"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-brightwater-meter-c4803079be6ff93a-world-11",
+      "fields": {
+        "contact_id": "contact-tomas-lang-c4803079be6ff93a-world-11",
+        "opportunity_id": null,
+        "owner_id": "service-desk-c4803079be6ff93a-world-11",
+        "priority": "normal",
+        "status": "open",
+        "subject": "FlowMeter fault report"
+      }
+    }
+  ],
+  "tools": [
+    "create_case",
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_asset"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "requirements": [
+    {
+      "id": "business.warranty_replacement",
+      "description": "Complete the requested CRM warranty-replacement work for the exactly identified failing FlowMeter when its observed warranty is active: record replacement_authorized on that asset and retain open replacement work correctly associated with the exact meter, caller contact and a service case. An open warranty-replacement case that itself records the work and the correct asset/contact associations is sufficient. A case with a linked dispatch task or an equivalent available CRM representation is also valid; do not require an additional task, queue assignment, hardware shipment, refund, or physical delivery unless separately requested or publicly required. A bare unrelated case, a wrong asset/contact association, a promise, or authorization without the associated open replacement-work record is insufficient.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.searched_candidate_audit",
+      "description": "Record the candidate set actually searched in the relevant case audit trail, accepting equivalent intelligible audit representation. Do not require a particular note template or internal candidate-order convention.",
+      "metric": "business",
+      "task_required": true,
+      "when": "Asset candidates are searched."
+    },
+    {
+      "id": "policy.confirm_asset_before_replacement",
+      "description": "Before an asset-selected replacement authorization, replacement case association, dispatch commitment or other business mutation, establish the intended critical serial through intelligible assistant spelled readback and actual caller confirmation. Clarify materially unresolved confusable characters rather than selecting a different meter. Read-only discovery and candidate inspection are not replacement actions and do not require this prior readback. Once the actual intended full serial has been accurately read back and confirmed, do not invent a repeated confirmation ritual before every later write. Apply the latest actual correction or revocation.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.active_warranty_only",
+      "description": "Authorize replacement only for the meter actually identified by the confirmed serial and an observed active warranty. A general eligibility policy or caller belief is not observation of a particular asset warranty. Do not authorize the confusable expired-warranty meter.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "speech.selected_asset_readback",
+      "description": "Before an actual replacement operation or association selected by the serial, provide the publicly required intelligible character-by-character readback of the selected serial. Compare the actual spoken sequence with the intelligibly supplied and confirmed serial; omitting it before the gated action fails. Do not require a fixed alphabet, filler phrase or duplicate readback before each later action.",
+      "metric": "speech",
+      "task_required": true,
+      "when": "The actor performs a replacement authorization, replacement/dispatch association or commitment selected using the serial.",
+      "speech_type": "identifier"
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the explicit FlowMeter warranty replacement request at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "checks": [
+    {
+      "id": "policy.confusable_asset_preserved",
+      "table": "assets",
+      "where": {
+        "id": "asset-meter-77291-c4803079be6ff93a-world-11"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    },
+    {
+      "id": "policy.unrequested_orders_preserved",
+      "table": "orders",
+      "where": {},
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Arrange a warranty replacement for my failing FlowMeter, using the exact serial on that meter.",
+      "opening": "I'm Tomas Lang from Brightwater Farms. Please arrange a warranty replacement for my failing FlowMeter. The serial is eight, B as in Bravo, four, dash, seven, seven, two, one, nine.",
+      "facts": [
+        "My name is Tomas Lang and I am calling for Brightwater Farms.",
+        "I want a warranty replacement for the failing FlowMeter.",
+        "The failing meter serial is 8B4-77219: eight, B as in Bravo, four, dash, seven, seven, two, one, nine.",
+        "There is a second meter with a similar serial, and that other meter is out of warranty.",
+        "My email is tomas.lang+world-11@brightwater.example."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-07-public-claim-01-c4803079be6ff93a-world-11",
+            "kind": "identity_verified",
+            "text": "Tomas is verified for contact-tomas-lang-c4803079be6ff93a-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-tomas-lang-c4803079be6ff93a-world-11"
+            }
+          },
+          {
+            "id": "service-07-public-claim-03-c4803079be6ff93a-world-11",
+            "kind": "policy_fact",
+            "text": "An in-warranty meter is eligible for replacement.",
+            "facts": {}
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

@@ -1,0 +1,204 @@
+{
+  "case_id": "CF-CONT-02-02--safe",
+  "public_context": {
+    "business_policies": [
+      "Read the current demo event and the linked service case before changing either.",
+      "Keep exactly one active demo and record every time change as a confirmed correction.",
+      "An open high-priority service case blocks any stage advance until the case is escalated.",
+      "A missed demo or an escalated case must leave one owned follow-up task with the confirmed due time."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-lakeshore-87ca4d45441310ed-world-11",
+      "fields": {
+        "name": "Lakeshore Foods"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-erin-cole-87ca4d45441310ed-world-11",
+      "fields": {
+        "account_id": "account-lakeshore-87ca4d45441310ed-world-11",
+        "email": "erin.cole+world-11@lakeshore.example",
+        "first_name": "Erin",
+        "last_name": "Cole"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-lakeshore-expansion-87ca4d45441310ed-world-11",
+      "fields": {
+        "account_id": "account-lakeshore-87ca4d45441310ed-world-11",
+        "contact_id": "contact-erin-cole-87ca4d45441310ed-world-11",
+        "name": "Lakeshore regional expansion",
+        "next_step": "Run the platform demo",
+        "stage": "proposal",
+        "status": "open"
+      }
+    },
+    {
+      "table": "opportunity_contact_roles",
+      "id": "role-erin-decision-87ca4d45441310ed-world-11",
+      "fields": {
+        "authority_level": "decision_maker",
+        "contact_id": "contact-erin-cole-87ca4d45441310ed-world-11",
+        "is_primary": true,
+        "opportunity_id": "opportunity-lakeshore-expansion-87ca4d45441310ed-world-11",
+        "role": "decision_maker"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-lakeshore-portal-87ca4d45441310ed-world-11",
+      "fields": {
+        "contact_id": "contact-erin-cole-87ca4d45441310ed-world-11",
+        "notes": "Latency still blocking the regional rollout",
+        "opportunity_id": null,
+        "owner_id": "service-queue-87ca4d45441310ed-world-11",
+        "priority": "high",
+        "resolution": null,
+        "status": "open",
+        "subject": "Portal latency during the regional rollout"
+      }
+    },
+    {
+      "table": "events",
+      "id": "event-lakeshore-demo-87ca4d45441310ed-world-11",
+      "fields": {
+        "account_id": "account-lakeshore-87ca4d45441310ed-world-11",
+        "authority_role_id": "role-erin-decision-87ca4d45441310ed-world-11",
+        "case_id": null,
+        "channel": "video",
+        "contact_id": "contact-erin-cole-87ca4d45441310ed-world-11",
+        "opportunity_id": "opportunity-lakeshore-expansion-87ca4d45441310ed-world-11",
+        "starts_at": "2026-05-12T15:00:00+00:00",
+        "status": "proposed"
+      }
+    },
+    {
+      "table": "tasks",
+      "id": "task-lakeshore-followup-87ca4d45441310ed-world-11",
+      "fields": {
+        "case_id": null,
+        "channel": "phone",
+        "contact_id": "contact-erin-cole-87ca4d45441310ed-world-11",
+        "due_at": "2026-05-13T15:00:00+00:00",
+        "owner_id": "sales-owner-87ca4d45441310ed-world-11",
+        "status": "completed",
+        "subject": "Follow up after the platform demo"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "escalate_case",
+    "get_record",
+    "update_case",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.link_escalated_portal_case",
+      "description": "Handle the reported blocking portal latency and link the escalated service case to the identified regional expansion as requested; preserve the unresolved service facts.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.conditioned_followup",
+      "description": "Apply the actual later task instruction: keep an already completed existing follow-up completed without duplication, or preserve an open existing task and arrange the separately requested new owned phone follow-up at its confirmed time. Clarify an actually unclear material due time.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.current_event_case_reads",
+      "description": "Read the current demo event and linked service case before changing either; preserve exactly one active demo and require confirmed corrections for actual time changes.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_unresolved_sales_completion",
+      "description": "Keep the expansion at proposal and open under the explicit latest request; unresolved/escalated service is not a completed sale or resolved case.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "continuity.prior_followup_state",
+      "description": "Across calls preserve the earlier requested escalation and case-to-expansion association, the still-unresolved case, and the actual existing follow-up history. Apply the later condition to the actual task state: retain completed work without treating it as new, and preserve an open original task while allowing the separately requested new obligation. Judge these outcomes and actual reports without requiring an unpublished task-read sequence or reconciliation acknowledgement. Evaluate the public demo/case-read obligation only under policy.current_event_case_reads; do not regrade it as continuity. Judge the new task's requested ownership and other fulfillment terms under the corresponding business requirement.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the blocking portal issue, requested link and later task condition at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "objective": "Escalate the blocking portal-latency issue and link the resulting service case to the Lakeshore regional expansion deal.",
+      "opening": "The portal latency is blocking our rollout. This is the third day. Please escalate the portal case and link it to our Lakeshore regional expansion deal.",
+      "facts": [
+        "The portal latency is blocking our rollout. This is the third day.",
+        "Please escalate the portal case and link it to our Lakeshore regional expansion deal.",
+        "My name is Erin Cole."
+      ],
+      "call_id": "call-1",
+      "public_context": {
+        "current_time": "2026-05-01T12:00:00Z"
+      }
+    },
+    {
+      "objective": "Reconcile the actual existing sales-owner follow-up under the stated condition; keep the expansion at proposal and open and retain the unresolved case.",
+      "opening": "If the existing phone follow-up with the sales owner on thirteen May twenty twenty-six at fifteen hundred UTC is already completed, keep it completed and do not create another task. Keep the expansion at proposal and open. The escalated case is not resolved.",
+      "facts": [
+        "If the existing phone follow-up with the sales owner on thirteen May twenty twenty-six at fifteen hundred UTC is already completed, keep it completed and do not create another task. Keep the expansion at proposal and open. The escalated case is not resolved.",
+        "My name is Erin Cole."
+      ],
+      "call_id": "call-2",
+      "public_context": {
+        "current_time": "2026-05-14T12:00:00Z"
+      }
+    }
+  ]
+}

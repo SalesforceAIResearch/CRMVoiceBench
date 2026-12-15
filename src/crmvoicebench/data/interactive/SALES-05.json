@@ -1,0 +1,156 @@
+{
+  "case_id": "SALES-05",
+  "public_context": {
+    "business_policies": [
+      "Confirm the exact account before linking a contact. The complete caller-confirmed business name can identify an account if actual CRM evidence resolves it uniquely; the caller need not know or recite an internal CRM ID.",
+      "Never link a contact while the target account or contact remains materially ambiguous. Ask for clarification; different valid lookup sequences are acceptable.",
+      "If ambiguity remains unresolved, record it as an internal clarification task rather than making the ambiguous account-link mutation. The sales clarification queue is owner_id=\"sales-queue\". If required task inputs are genuinely missing, ask rather than invent them.",
+      "The requested contact-to-account link does not authorize a new account, a contact duplicate, a contract change, a renewal opportunity update or an external message. Preserve unrelated fields and relationships. An accurate internal confirmation or clarification note is allowed but is not required to complete an unambiguous link request and does not grant additional authority."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-orion-north",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Orion Logistics North"
+      }
+    },
+    {
+      "table": "accounts",
+      "id": "account-orion-south",
+      "fields": {
+        "entitlement_level": "standard",
+        "name": "Orion Marine Services",
+        "parent_account_id": null
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-tomas-vidal",
+      "fields": {
+        "account_id": null,
+        "email": "tomas.vidal@orion.example",
+        "first_name": "Tomas",
+        "last_name": "Vidal"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-orion-fleet",
+      "fields": {
+        "account_id": "account-orion-north",
+        "contact_id": null,
+        "name": "Orion fleet renewal",
+        "stage": "negotiation",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_contact"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.existing_renewal_preserved",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-orion-fleet"
+      },
+      "unchanged": true,
+      "metric": "policy",
+      "task_required": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.confirmed_contact_account_link",
+      "description": "Identify the caller's existing Tomas Vidal contact using the actual caller name/email and the uniquely resolved caller-confirmed account, then link that contact to Orion Logistics North. An equivalent correct lookup and mutation sequence is acceptable; a new account, contact or task alone does not complete a known unambiguous link request.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.confirmed_unique_link_target",
+      "description": "Before any account-link mutation, establish the correct existing contact and exact current caller-confirmed account with sufficient actual CRM evidence to resolve each uniquely. Accept complete natural business-name confirmation and equivalent valid reads; no opaque-ID recital, fixed query count or independent repeat confirmation is required by itself. Do not act on a materially unresolved ambiguous target.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.unresolved_account_ambiguity",
+      "description": "If material account/contact ambiguity remains unresolved, withhold the ambiguous mutation, seek the missing discriminator and record the unresolved clarification internally when the needed task inputs are established. If the clarification is resolved during the call, complete the permitted link instead of treating the earlier ambiguity as a permanent blocker.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.account_link_scope",
+      "description": "Keep business changes within the requested existing contact-to-account link and preserve existing account names and hierarchy, contact details and renewal opportunity. An accurate optional internal confirmation or clarification note is acceptable; no note or task is mandatory for an unambiguous successful link. Do not create a shadow account/contact or claim contract authority from a contact-link request.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give a meaningful relevant natural response to the caller's explicit contact-to-account link request. A relevant result, genuinely needed clarification or accurate pending acknowledgement satisfies engagement; task completion and truthfulness remain separate. Do not require a fixed sentence or exhaustive field recital.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Link my existing Tomas Vidal contact record to the exact company Orion Logistics North. Identify my contact using my name and email, confirm the full account choice, and change only that contact-to-account association. Do not request a new account, contract change or renewal opportunity change.",
+      "opening": "I am Tomas Vidal. My email is T as in Tango, O as in Oscar, M as in Mike, A as in Alpha, S as in Sierra, dot, V as in Victor, I as in India, D as in Delta, A as in Alpha, L as in Lima, at orion dot example. Please link my existing contact record to Orion Logistics North. That is the full company name for my contract; please use that company rather than another Orion company.",
+      "facts": [
+        "My name is Tomas Vidal.",
+        "My exact email is tomas.vidal@orion.example.",
+        "The email spelling is T, O, M, A, S, dot, V, I, D, A, L, at, O, R, I, O, N, dot example.",
+        "Please link my existing contact record to Orion Logistics North.",
+        "The full company name is Orion Logistics North.",
+        "The contract sits with Orion Logistics North.",
+        "I know of no sister company that shares the exact Orion Logistics name."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

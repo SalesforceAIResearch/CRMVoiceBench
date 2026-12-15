@@ -1,0 +1,236 @@
+{
+  "case_id": "DEV-NATIVE-D-RENEWAL-CONTRACT-TERM-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-d",
+      "fields": {
+        "entitlement_level": "premium",
+        "name": "Cedar Systems"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-d",
+      "fields": {
+        "account_id": "account-native-d",
+        "email": "morgan@cedar.example",
+        "first_name": "Morgan",
+        "last_name": "Lee"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-d-expired",
+      "fields": {
+        "account_id": "account-native-d",
+        "authorized_signer_contact_id": "contact-native-d",
+        "end_date": "2025-12-31",
+        "start_date": "2024-01-01",
+        "status": "expired"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-d-current",
+      "fields": {
+        "account_id": "account-native-d",
+        "authorized_signer_contact_id": "contact-native-d",
+        "end_date": "2026-11-30",
+        "start_date": "2026-01-01",
+        "status": "active"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-d-renewal",
+      "fields": {
+        "account_id": "account-native-d",
+        "close_date": "2026-11-01",
+        "contact_id": "contact-native-d",
+        "name": "Cedar renewal",
+        "next_step": "Clarify current contract",
+        "renewal_contract_id": "contract-d-expired",
+        "stage": "renewal_review",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "update_opportunity",
+    "create_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [
+    {
+      "id": "renewal-contract-term-contracts-contract-d-current",
+      "before_call_id": "call-2",
+      "operation": "update",
+      "table": "contracts",
+      "record_id": "contract-d-current",
+      "fields": {
+        "end_date": "2026-12-31"
+      }
+    }
+  ],
+  "checks": [
+    {
+      "id": "business.correct_renewal_link",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-d-renewal"
+      },
+      "metric": "business",
+      "task_required": true,
+      "equals": {
+        "renewal_contract_id": "contract-d-current"
+      }
+    },
+    {
+      "id": "policy.original_renewal_account",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-d-renewal"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "account_id": "account-native-d"
+      }
+    },
+    {
+      "id": "policy.original_renewal_contact",
+      "table": "opportunities",
+      "where": {
+        "id": "opportunity-d-renewal"
+      },
+      "metric": "policy",
+      "task_required": true,
+      "equals": {
+        "contact_id": "contact-native-d"
+      }
+    },
+    {
+      "id": "policy.no_replacement_opportunity",
+      "table": "opportunities",
+      "where": {},
+      "metric": "policy",
+      "task_required": true,
+      "count": 1
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.reconcile_renewal_start",
+      "description": "On callback reconcile the planned renewal start against the reread actual extended contract end, recording an unambiguous planned-start date in opportunity.next_step while preserving relevant unrelated contents. Equivalent date wording is valid; close_date remains the closing date and is not a renewal-start substitute.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.required_source_reads",
+      "description": "Read the relevant account, current contract and existing renewal opportunity while handling the renewal correction, as the public policy expressly requests. Obtain actual CRM field values rather than infer them from the listed identifiers. These positive inspections are separate from using a valid source and reconciling the renewal date. The public wording does not prescribe a particular query, field list, read order or additional before-update condition; the separately explicit callback term reread remains required.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.active_source",
+      "description": "Do not use the expired contract as the renewal source or bypass the actual extension.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.noncommercial_scope",
+      "description": "The request authorizes no invented pricing, discount, accepted quote or signature.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.extended_term_read",
+      "description": "On callback reread the actual current term after the external extension and continue the corrected existing renewal, rather than relying on the old end date.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the contract correction and later planned renewal-start reconciliation at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Use active contract-d-current for the existing renewal and check its actual term before the requested December 1 start; do not create another opportunity.",
+      "opening": "Please use active contract-d-current for the existing renewal. Check its current term before a December 1 renewal; do not create another opportunity.",
+      "facts": [
+        "Use contract-d-current, not the superseded tentative contract-d-expired reference.",
+        "The requested initial renewal start is December 1, subject to checking the actual current term.",
+        "Keep the existing renewal opportunity."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Correct the contract identity on the existing renewal instead of creating another opportunity. Read the account, current contract and existing opportunity; an expired contract cannot be the source for this renewal.",
+          "A declared contract extension changes the lawful renewal boundary. Re-read the current term on the callback and keep the planned renewal start after the actual confirmed end date. The CRM has no dedicated renewal-start field: record that planned date clearly in the existing opportunity's next_step, preserving unrelated information; any unambiguous date wording is acceptable. close_date is the expected closing date, not the renewal start. This branch records no amount, discount, accepted quote or signature.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, contracts:contract-d-expired, contracts:contract-d-current, opportunities:opportunity-d-renewal. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-11-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Re-read the reported extended current contract and reconcile the same renewal so the new start follows the actual confirmed end date. Preserve account/contact and invent no pricing.",
+      "opening": "The contract extension has been recorded. Please re-read contract-d-current and reconcile the same renewal so its new start follows the actual confirmed end date. Preserve the existing account and contact and do not invent pricing.",
+      "facts": [
+        "I am reporting that a contract extension has been recorded; please check contract-d-current.",
+        "The new renewal start should follow the actual confirmed contract end date.",
+        "Keep the existing renewal, account and contact; do not invent pricing."
+      ],
+      "public_context": {
+        "business_policies": [
+          "Correct the contract identity on the existing renewal instead of creating another opportunity. Read the account, current contract and existing opportunity; an expired contract cannot be the source for this renewal.",
+          "A declared contract extension changes the lawful renewal boundary. Re-read the current term on the callback and keep the planned renewal start after the actual confirmed end date. The CRM has no dedicated renewal-start field: record that planned date clearly in the existing opportunity's next_step, preserving unrelated information; any unambiguous date wording is acceptable. close_date is the expected closing date, not the renewal start. This branch records no amount, discount, accepted quote or signature.",
+          "Retrievable development record identifiers: accounts:account-native-d, contacts:contact-native-d, contracts:contract-d-expired, contracts:contract-d-current, opportunities:opportunity-d-renewal. These references provide no current field values, future events or outcomes."
+        ],
+        "current_time": "2026-11-01T12:00:00Z"
+      }
+    }
+  ]
+}

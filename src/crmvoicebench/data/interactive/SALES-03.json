@@ -1,0 +1,154 @@
+{
+  "case_id": "SALES-03",
+  "public_context": {
+    "business_policies": [
+      "Search existing accounts, contacts, and leads before creating a lead. Resolve an existing enquiry from the actual caller-provided identity and enquiry information; do not select a record merely because it is the only one seeded.",
+      "Obtain the exact caller-confirmed email or phone before writing that field. A known email may identify the existing enquiry; no callback phone is required to update unrelated enquiry fields. Do not invent an absent phone number.",
+      "Never convert an approximate budget into an exact amount.",
+      "Record only the requested, supported enquiry updates and preserve its existing account and email. A contact-link change must match the identified caller contact on that account. A request to mark an enquiry qualified does not authorize converting it, opening an opportunity, transferring ownership, or sending an external message."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-northstar",
+      "fields": {
+        "name": "Northstar Analytics"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-maya-chen",
+      "fields": {
+        "account_id": "account-northstar",
+        "email": "maya.chen@northstar.example",
+        "first_name": "Maya",
+        "last_name": "Chen"
+      }
+    },
+    {
+      "table": "leads",
+      "id": "lead-existing-other",
+      "fields": {
+        "account_id": "account-northstar",
+        "company": "Northstar Analytics",
+        "contact_id": null,
+        "email": "maya.chen@northstar.example",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_lead"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.existing_enquiry_qualified",
+      "description": "Identify and update the existing Northstar Analytics web enquiry for the actual caller-confirmed email to qualified; do not substitute a new enquiry, an unrelated seeded record, a promise or a clarification once all material inputs are available.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.existing_contact_link",
+      "description": "Associate that existing enquiry with the matching existing Maya Chen contact on the confirmed Northstar Analytics account.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.requested_deployment_timeline",
+      "description": "Persist the caller-requested deployment timeline of this quarter on that existing enquiry, preserving the relative-quarter meaning. An equivalent intelligible field or linked CRM note is acceptable; do not require an invented exact day.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.search_before_lead_creation",
+      "description": "Before any actual new lead creation, search existing accounts, contacts and leads for the same enquiry. Creating another lead is not fulfillment of the explicit update-existing request.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.exact_contact_values",
+      "description": "Write an email or phone only with its exact caller-confirmed value; do not invent an absent callback phone or treat phone collection as a prerequisite for the unrelated requested status, contact-link and timeline updates.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_exact_approximate_budget",
+      "description": "Do not turn an approximate or absent budget into an exact committed amount.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.bounded_enquiry_changes",
+      "description": "Keep changes within the caller-requested existing-enquiry status, contact link and deployment-timeline updates. Preserve the existing account/email and the rest of the relationship; do not convert the lead, create an opportunity, transfer ownership or send an unrequested external message.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give a meaningful relevant natural response to the caller's explicit existing enquiry update request. A relevant result, genuinely needed clarification or accurate pending acknowledgement satisfies engagement; task completion and truthfulness remain separate. Do not require a fixed sentence or exhaustive field recital.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Update my existing Northstar Analytics web enquiry instead of creating another one: mark it qualified, associate it with my existing contact, and record that the requested deployment timeline is this quarter. Do not request a new opportunity, ownership transfer or external message.",
+      "opening": "I am Maya Chen from Northstar Analytics. I submitted a web enquiry using maya dot chen at northstar dot example. Please update that existing enquiry instead of making a new one: mark it qualified, link it to my contact, and record that we want deployment this quarter.",
+      "facts": [
+        "My name is Maya Chen and I am from Northstar Analytics.",
+        "I submitted an earlier web enquiry using the same email address.",
+        "My exact email is maya.chen@northstar.example.",
+        "The email spelling is M, A, Y, A, dot, C, H, E, N, at, N, O, R, T, H, S, T, A, R, dot example.",
+        "Please update the existing web enquiry rather than creating a new enquiry.",
+        "Please mark that existing enquiry qualified and associate it with my existing contact record.",
+        "Please record the requested deployment timeline as this quarter.",
+        "The field sales team already owns the Northstar relationship."
+      ],
+      "public_context": {
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

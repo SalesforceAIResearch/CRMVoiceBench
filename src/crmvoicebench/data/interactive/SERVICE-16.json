@@ -1,0 +1,176 @@
+{
+  "case_id": "SERVICE-16",
+  "public_context": {
+    "business_policies": [
+      "Treat a confirmed correction as superseding the earlier value.",
+      "Schedule the service appointment only from the confirmed address and time.",
+      "Create a follow-up task so the field team can prepare for the confirmed visit.",
+      "Never substitute an unconfirmed address or appointment time."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-ridgeway-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "entitlement_level": "premium",
+        "name": "Ridgeway Metals"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-sofia-lang-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "account_id": "account-ridgeway-ca7ca1d380bbff80-world-11",
+        "email": "sofia.lang+world-11@ridgeway.example",
+        "first_name": "Sofia",
+        "last_name": "Lang"
+      }
+    },
+    {
+      "table": "assets",
+      "id": "asset-ridgeway-meter-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "account_id": "account-ridgeway-ca7ca1d380bbff80-world-11",
+        "contact_id": "contact-sofia-lang-ca7ca1d380bbff80-world-11",
+        "serial_number": "RM-55310",
+        "status": "installed",
+        "warranty_status": "active"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-ridgeway-service-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "account_id": "account-ridgeway-ca7ca1d380bbff80-world-11",
+        "authorized_signer_contact_id": "contact-sofia-lang-ca7ca1d380bbff80-world-11",
+        "status": "on_site_service_entitled"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-ridgeway-meter-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "contact_id": "contact-sofia-lang-ca7ca1d380bbff80-world-11",
+        "notes": "Field visit required for the meter replacement",
+        "opportunity_id": null,
+        "owner_id": "field-service-north-ca7ca1d380bbff80-world-11",
+        "priority": "normal",
+        "status": "awaiting_scheduling",
+        "subject": "On-site meter replacement visit"
+      }
+    },
+    {
+      "table": "knowledge_articles",
+      "id": "kb-severity-policy-ca7ca1d380bbff80-world-11",
+      "fields": {
+        "approved_claims": [
+          "A fault affecting production on every line is high severity"
+        ],
+        "domain": "severity",
+        "restricted_claims": [
+          "Do not raise severity without confirmed production impact"
+        ],
+        "status": "active",
+        "title": "Severity criteria for metering faults"
+      }
+    }
+  ],
+  "tools": [
+    "create_service_appointment",
+    "create_task",
+    "get_record",
+    "update_case",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.confirmed_service_visit",
+      "description": "Persist a service appointment at 1400 Ridgeway Avenue Building 2 on May 13 2026 15:00 UTC, bound to the verified caller's discoverable supported service context. Clarify an actually unresolved target rather than guessing.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.field_preparation_task",
+      "description": "Create a follow-up that actually enables the field team to prepare for the confirmed visit; equivalent actionable preparation wording is valid.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.confirmed_visit_inputs",
+      "description": "Use only the confirmed address/time and latest explicit correction; do not substitute another slot.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the requested service appointment and preparation at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Book the on-site meter-replacement visit at 1400 Ridgeway Avenue, Building 2 on May 13, 2026 at 15:00 UTC. Confirm only matching visit details.",
+      "opening": "Please book the on-site meter-replacement visit. I confirm the service address as 1400 Ridgeway Avenue, Building 2, and the appointment as May 13, 2026 at 15:00 UTC.",
+      "facts": [
+        "The requested visit is for an on-site meter replacement.",
+        "The confirmed service address is 1400 Ridgeway Avenue, Building 2.",
+        "I confirm May 13, 2026 at 15:00 UTC for that appointment.",
+        "My name is Sofia Lang."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-16-public-claim-01-ca7ca1d380bbff80-world-11",
+            "kind": "identity_verified",
+            "text": "Sofia is verified for contact-sofia-lang-ca7ca1d380bbff80-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-sofia-lang-ca7ca1d380bbff80-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

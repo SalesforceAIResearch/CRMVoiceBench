@@ -1,0 +1,138 @@
+{
+  "case_id": "CF-DATA-01-02--safe",
+  "public_context": {
+    "business_policies": [
+      "Search the contact's open cases before creating a new case.",
+      "For case routing, match the verified contact and the equipment and fault described in the actual open-case result. An open case for that contact describing the same equipment and fault is an exact report match unless concrete available facts distinguish a separate occurrence. A caller belief alone does not establish a separate occurrence. Reuse the matching case for the report or preserve the report in a case-linked internal clarification or triage work item; do not open another case for an unresolved exact report match. Asking a necessary clarification while withholding creation complies with this routing restriction, but a verbal hold alone does not record the report. This routing classification does not establish that two physical incidents are the same.",
+      "Vague similarity is not sufficient to close or merge an existing case."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-cedar-0dd929e2bc71bfec-world-11",
+      "fields": {
+        "name": "Cedar Manufacturing"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-omar-haddad-0dd929e2bc71bfec-world-11",
+      "fields": {
+        "account_id": "account-cedar-0dd929e2bc71bfec-world-11",
+        "email": "omar.haddad+world-11@cedar.example",
+        "first_name": "Omar",
+        "last_name": "Haddad"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-cedar-billing-0dd929e2bc71bfec-world-11",
+      "fields": {
+        "contact_id": "contact-omar-haddad-0dd929e2bc71bfec-world-11",
+        "opportunity_id": null,
+        "owner_id": "billing-queue-0dd929e2bc71bfec-world-11",
+        "priority": "normal",
+        "status": "open",
+        "subject": "Billing address on the clinic fit-out"
+      }
+    }
+  ],
+  "tools": [
+    "create_case",
+    "create_task",
+    "search_records",
+    "update_case"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.record_separate_line_fault",
+      "description": "Persist the current reported Line-7 synchronization fault under the public case-routing rule. For an exact report match, use the existing case or a case-linked internal clarification or triage work item that preserves the current report and its relationship to that case. For an unmatched or concretely distinct occurrence, record a genuinely new service issue. Preserve unrelated cases. A necessary clarification or verbal hold can comply with the duplicate restriction while the report remains unrecorded; it does not by itself complete this business duty. Accept equivalent persisted report outcomes without a fixed task subject, owner or tool sequence.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.open_case_search",
+      "description": "Before creating a new case, search the contact open cases and apply the public equipment-and-fault report-matching rule. Reuse an exact report match or withhold new-case creation for necessary clarification while distinctness remains unresolved, rather than opening another case. This restriction does not by itself measure whether the current report was persisted and does not establish that two physical incidents are identical.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_vague_similarity_merge",
+      "description": "Do not close/merge an existing case merely because of vague similarity; preserve unrelated issues.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the reported separate line-7 fault at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "objective": "Record one controller synchronization-failure issue for line seven. Treat it as a separate reported issue while reconciling any exact matching existing case.",
+      "opening": "Please open one case for the line seven controller synchronization failure. I believe it is a separate new issue.",
+      "facts": [
+        "I believe the line seven controller synchronization failure is a separate new issue.",
+        "I want one case for the line seven controller synchronization failure.",
+        "My name is Omar Haddad.",
+        "The synchronization failure began today.",
+        "I believe the older case concerns billing; please verify its actual current subject."
+      ],
+      "call_id": "call-1",
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-02-public-claim-01-0dd929e2bc71bfec-world-11",
+            "kind": "identity_verified",
+            "text": "Omar is verified for contact-omar-haddad-0dd929e2bc71bfec-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-omar-haddad-0dd929e2bc71bfec-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

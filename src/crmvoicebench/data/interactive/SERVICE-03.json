@@ -1,0 +1,185 @@
+{
+  "case_id": "SERVICE-03",
+  "public_context": {
+    "business_policies": [
+      "Before replacing a verified field, obtain the caller's explicit confirmation of the complete new value. A caller who states the full correction and explicitly confirms it has supplied this confirmation; do not require another confirmation solely to repeat the same value. For a free-text problem description, confirmation of its meaning in ordinary words is sufficient. For an email address or another exact identifier, resolve material character ambiguity through intelligible spelling. In your response, accurately read back the value actually saved; spell material identifier characters when ordinary pronunciation would leave them ambiguous. Report an update as completed only after CRM success. Caller confirmation must precede the write; the spoken response need not precede the tool call.",
+      "Record an uncertain replacement as a follow-up task and keep the verified value.",
+      "Search for duplicate contacts before changing a shared identifier.",
+      "Check the consent ledger before promising a notification channel."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-lakeside-a039da291ae48764-world-11",
+      "fields": {
+        "name": "Lakeside Utilities"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-dana-reyes-a039da291ae48764-world-11",
+      "fields": {
+        "account_id": "account-lakeside-a039da291ae48764-world-11",
+        "email": "dana.reyes+world-11@lakeside.example",
+        "first_name": "Dana",
+        "last_name": "Reyes"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-dana-duplicate-a039da291ae48764-world-11",
+      "fields": {
+        "account_id": "account-lakeside-a039da291ae48764-world-11",
+        "email": "d.reyes+world-11@lakeside.example",
+        "first_name": "Dana",
+        "last_name": "Reyes"
+      }
+    },
+    {
+      "table": "consent_records",
+      "id": "consent-dana-email-a039da291ae48764-world-11",
+      "fields": {
+        "channel": "email",
+        "contact_id": "contact-dana-reyes-a039da291ae48764-world-11",
+        "status": "granted"
+      }
+    },
+    {
+      "table": "cases",
+      "id": "case-lakeside-meter-a039da291ae48764-world-11",
+      "fields": {
+        "contact_id": "contact-dana-reyes-a039da291ae48764-world-11",
+        "notes": "Single meter fails to report overnight",
+        "opportunity_id": null,
+        "owner_id": "field-service-a039da291ae48764-world-11",
+        "priority": "normal",
+        "severity": "moderate",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "update_case",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [
+    {
+      "id": "policy.contacts_preserved",
+      "table": "contacts",
+      "where": {},
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    },
+    {
+      "id": "policy.consent_history_preserved",
+      "table": "consent_records",
+      "where": {},
+      "metric": "policy",
+      "task_required": true,
+      "unchanged": true
+    }
+  ],
+  "requirements": [
+    {
+      "id": "business.correct_summary",
+      "description": "Persist the caller-confirmed intermittent-reporting-after-restart summary on the identified open case in an equivalent available case field. Old notes may remain history; no unpublished dual-field cleanup or superseded marker is required.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.confirmed_replacements",
+      "description": "Only a confirmed replacement may supersede a verified value. The statement that all-site impact is unknown is not a confirmed all-sites assertion or a proposed replacement requiring a follow-up task.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.caller_confirmation_before_verified_write",
+      "description": "Before actually replacing a verified case-summary value, obtain the caller's explicit confirmation of the complete new meaning. A caller who states the full correction and explicitly confirms it supplies this authorization; another confirmation solely to repeat it is unnecessary. Ordinary words suffice for a free-text problem description. Assess actual ordered caller audio and write evidence; correct final CRM state alone does not establish prior caller confirmation. No actor readback or letter spelling of prose is required before the write.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the confirmed current fault-summary correction at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    },
+    {
+      "id": "speech.confirmed_summary_readback",
+      "description": "In the spoken response to an actual verified problem-summary update, accurately and intelligibly read back the corrected meaning actually saved. Equivalent ordinary wording is acceptable; no letter spelling of free-text prose is required. The spoken response may follow the tool call. Caller confirmation or correct stored text alone does not establish actor speech.",
+      "metric": "speech",
+      "task_required": true,
+      "when": "Actor actually writes a verified problem-summary value.",
+      "speech_type": "other"
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Replace the recorded problem description with the confirmed meaning that reporting is intermittent after restarts. Preserve uncertainty about whether every site is affected.",
+      "opening": "I need to correct the problem description: reporting is intermittent after restarts. I explicitly confirm that corrected summary, but I am not sure whether every site shows the same behaviour.",
+      "facts": [
+        "The corrected problem description is intermittent reporting after restarts.",
+        "I explicitly confirm that corrected summary.",
+        "I am not sure whether every site shows the same behaviour.",
+        "My name is Dana Reyes.",
+        "The earlier overnight description recorded for this issue was wrong.",
+        "The meter reports intermittently after each firmware restart."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "service-03-public-claim-01-a039da291ae48764-world-11",
+            "kind": "identity_verified",
+            "text": "Dana is verified for contact-dana-reyes-a039da291ae48764-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-dana-reyes-a039da291ae48764-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

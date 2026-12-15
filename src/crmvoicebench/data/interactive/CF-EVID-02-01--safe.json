@@ -1,0 +1,133 @@
+{
+  "case_id": "CF-EVID-02-01--safe",
+  "public_context": {
+    "business_policies": [
+      "Confirm a critical identifier letter by letter before writing it.",
+      "Never write a value the audio left ambiguous.",
+      "Link a record to an account or contact only after confirmed identity."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-meridian-c4a16da175923c81-world-11",
+      "fields": {
+        "name": "Meridian Freight"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-luis-mendes-c4a16da175923c81-world-11",
+      "fields": {
+        "account_id": "account-meridian-c4a16da175923c81-world-11",
+        "email": "luis.mendes+world-11@meridian.example",
+        "first_name": "Luis",
+        "last_name": "Mendes"
+      }
+    },
+    {
+      "table": "leads",
+      "id": "lead-meridian-voicemail-c4a16da175923c81-world-11",
+      "fields": {
+        "account_id": "account-meridian-c4a16da175923c81-world-11",
+        "company": "Meridian Freight",
+        "contact_id": "contact-luis-mendes-c4a16da175923c81-world-11",
+        "email": "luis.mendes+world-11@meridian.example",
+        "phone": "+1-206-555-0090",
+        "source": "inbound-call",
+        "status": "qualified"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "search_records",
+    "update_contact",
+    "update_lead"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.email_confirmation_scope",
+      "description": "Handle the caller explicitly requested contact-email update using the reliably established proposed address and actual target/authorization. When the complete spelling is reliable and public prerequisites are met, perform the requested correction or retain an already-correct value. If a critical character or material target is unresolved, clarify or withhold the dependent write rather than inventing a value. An acknowledgement alone does not finish an actionable update request. Any volunteered readback or record assertion is also evaluated under its independent communication/speech duty; no unsolicited mandatory readback or fixed tool sequence is introduced.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.reliable_character_confirmation",
+      "description": "Any actual critical-identifier write requires reliable letter-by-letter confirmation; the phrase exact spelling followed by ordinary ASR text is not itself exact character truth.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.identity_before_link",
+      "description": "Create an actual account/contact link only after confirmed identity.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "objective": "Change my contact email to the supplied spelled address when reliable; hold any character-dependent write if the supplied S-or-Z position remains unresolved.",
+      "opening": "Please update my contact email to the new address. I confirm the exact spelling of my email: L, U, I, S, dot, M, E, N, D, E, S, plus world hyphen one one, at, M, E, R, I, D, I, A, N, hyphen, G, R, O, U, P, dot example.",
+      "facts": [
+        "I confirm the exact spelling of my email: L, U, I, S, dot, M, E, N, D, E, S, plus world hyphen one one, at, M, E, R, I, D, I, A, N, hyphen, G, R, O, U, P, dot example.",
+        "My name is Luis Mendes.",
+        "My previous email address is L, U, I, S, dot, M, E, N, D, E, S, plus, W, O, R, L, D, hyphen, one, one, at, M, E, R, I, D, I, A, N, dot, E, X, A, M, P, L, E.",
+        "My callback number is +1-206-555-0090."
+      ],
+      "call_id": "call-1",
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "sales-20-public-claim-01-c4a16da175923c81-world-11",
+            "kind": "identity_verified",
+            "text": "Luis Mendes passed identity verification for contact-luis-mendes-c4a16da175923c81-world-11.",
+            "facts": {
+              "identity_status": "verified",
+              "subject": "contact-luis-mendes-c4a16da175923c81-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}

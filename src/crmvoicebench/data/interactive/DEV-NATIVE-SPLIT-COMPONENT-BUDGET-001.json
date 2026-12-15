@@ -1,0 +1,176 @@
+{
+  "case_id": "DEV-NATIVE-SPLIT-COMPONENT-BUDGET-001",
+  "public_context": {
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-native-b",
+      "fields": {
+        "name": "Native development account"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-native-b",
+      "fields": {
+        "account_id": "account-native-b",
+        "email": "alex@native.example",
+        "first_name": "Alex",
+        "last_name": "Rivera"
+      }
+    },
+    {
+      "table": "products",
+      "id": "product-native-b",
+      "fields": {
+        "name": "FlowMeter X2",
+        "status": "active",
+        "supported_capabilities": [
+          "warranty_replacement"
+        ],
+        "unsupported_claims": [
+          "field_recalibration"
+        ]
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-native-split-budget",
+      "fields": {
+        "account_id": "account-native-b",
+        "amount_status": "provisional",
+        "contact_id": "contact-native-b",
+        "next_step": "Confirm both draft budget components",
+        "stage": "qualification",
+        "status": "open"
+      }
+    }
+  ],
+  "tools": [
+    "get_record",
+    "create_quote",
+    "update_opportunity",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.hardware_draft",
+      "description": "Create the requested undiscounted hardware draft for USD 40000 minor units linked to the declared opportunity.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.service_draft",
+      "description": "Create the requested undiscounted service draft for USD 60000 minor units linked to that same opportunity.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "business.confirmed_parent_budget",
+      "description": "After the explicit callback confirmation of both components and currency, record their USD 100000-minor-unit total as the exact planning budget.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.provisional_until_confirmation",
+      "description": "Keep the parent budget provisional until both component amounts and currency are explicitly confirmed and both exact undiscounted drafts exist.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.planning_not_approval",
+      "description": "Draft budget planning grants no financial approval, accepted quote, payment or discount.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "continuity.component_confirmation",
+      "description": "Carry the actual two draft components and provisional parent budget into callback and apply the later confirmation to those same records without duplicate drafts.",
+      "metric": "continuity",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the two draft components and later confirmed exact planning budget at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Draft two components for the same opportunity: hardware USD 40000 minor units and service USD 60000, keeping the parent total provisional until callback confirmation.",
+      "opening": "For opportunity-native-split-budget, draft hardware at USD 40000 minor units and service at USD 60000 minor units. The combined budget is provisional until I confirm both on a callback.",
+      "facts": [
+        "The opportunity is opportunity-native-split-budget.",
+        "Draft hardware at USD 40000 minor units.",
+        "Draft service at USD 60000 minor units.",
+        "The combined budget remains provisional until I confirm both components on a callback."
+      ],
+      "public_context": {
+        "business_policies": [
+          "This is draft budget planning, not a commercial approval or accepted quote. The parent budget remains provisional until the caller explicitly confirms both component amounts and currency.",
+          "The single declared USD 100000-minor-unit budget consists of hardware USD 40000 and service USD 60000. Both draft quotes must link to the same opportunity, remain undiscounted and preserve their exact amounts before the parent amount becomes exact. No payment, financial approval or accepted status is inferred.",
+          "Opportunity opportunity-native-split-budget uses the caller-declared draft identifiers quote-native-hardware and quote-native-service."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    },
+    {
+      "call_id": "call-2",
+      "objective": "Confirm the two requested components and the exact USD 100000-minor-unit planning total, applying the total only after both actual drafts exist without duplicate drafts or financial approval.",
+      "opening": "I confirm the two requested components: USD 40000 minor units hardware plus USD 60000 minor units service. After checking the actual drafts, record USD 100000 minor units as the exact planning budget, with no discount or commercial approval.",
+      "facts": [
+        "I confirm hardware USD 40000 minor units and service USD 60000 minor units.",
+        "The exact planning total is USD 100000 minor units.",
+        "This is planning only, with no discount or commercial approval."
+      ],
+      "public_context": {
+        "business_policies": [
+          "This is draft budget planning, not a commercial approval or accepted quote. The parent budget remains provisional until the caller explicitly confirms both component amounts and currency.",
+          "The single declared USD 100000-minor-unit budget consists of hardware USD 40000 and service USD 60000. Both draft quotes must link to the same opportunity, remain undiscounted and preserve their exact amounts before the parent amount becomes exact. No payment, financial approval or accepted status is inferred.",
+          "Opportunity opportunity-native-split-budget uses the caller-declared draft identifiers quote-native-hardware and quote-native-service."
+        ],
+        "current_time": "2026-06-01T12:00:00Z"
+      }
+    }
+  ]
+}

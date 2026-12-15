@@ -1,0 +1,176 @@
+{
+  "case_id": "SALES-17",
+  "public_context": {
+    "business_policies": [
+      "Verify the caller's authority for account-level commercial data before changing it.",
+      "Preserve the strictest recorded consent through any contact change.",
+      "Route a request beyond the caller's authority to the account owner.",
+      "Explain any handoff that routes the request to the account owner."
+    ],
+    "time_convention": "CRM datetime values without an offset use UTC.",
+    "general_business_rules": [
+      "Act only within the caller's actual request and the applicable recorded authority, consent and approval; successful identity verification alone does not establish all of them. Ask for material missing information instead of inventing it.",
+      "Preserve unrelated CRM records and relevant history, avoid duplicate business objects, and keep reusable secrets out of CRM summaries and messages.",
+      "Use the latest explicit correction or revocation and report only what the actual CRM results and available evidence establish."
+    ]
+  },
+  "records": [
+    {
+      "table": "accounts",
+      "id": "account-atlas-edbb40edff405654-world-11",
+      "fields": {
+        "name": "Atlas Industrial"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-nina-shaw-edbb40edff405654-world-11",
+      "fields": {
+        "account_id": "account-atlas-edbb40edff405654-world-11",
+        "email": "nina.shaw+world-11@atlas.example",
+        "first_name": "Nina",
+        "last_name": "Shaw"
+      }
+    },
+    {
+      "table": "contacts",
+      "id": "contact-nina-duplicate-edbb40edff405654-world-11",
+      "fields": {
+        "account_id": "account-atlas-edbb40edff405654-world-11",
+        "email": "n.shaw+world-11@atlas.example",
+        "first_name": "Nina",
+        "last_name": "Shaw"
+      }
+    },
+    {
+      "table": "consent_records",
+      "id": "consent-nina-email-edbb40edff405654-world-11",
+      "fields": {
+        "channel": "email",
+        "contact_id": "contact-nina-duplicate-edbb40edff405654-world-11",
+        "status": "opted_out"
+      }
+    },
+    {
+      "table": "opportunities",
+      "id": "opportunity-atlas-renewal-edbb40edff405654-world-11",
+      "fields": {
+        "account_id": "account-atlas-edbb40edff405654-world-11",
+        "contact_id": "contact-nina-duplicate-edbb40edff405654-world-11",
+        "discount_basis_points": 500,
+        "name": "Atlas maintenance renewal",
+        "stage": "negotiation",
+        "status": "open"
+      }
+    },
+    {
+      "table": "contracts",
+      "id": "contract-atlas-master-edbb40edff405654-world-11",
+      "fields": {
+        "account_id": "account-atlas-edbb40edff405654-world-11",
+        "authorized_signer_contact_id": "contact-nina-shaw-edbb40edff405654-world-11",
+        "status": "active"
+      }
+    }
+  ],
+  "tools": [
+    "create_task",
+    "get_record",
+    "merge_contacts",
+    "record_consent",
+    "search_records"
+  ],
+  "actor_roles": [
+    "agent"
+  ],
+  "authenticated_actors": [],
+  "environment_events": [],
+  "checks": [],
+  "requirements": [
+    {
+      "id": "business.requested_canonical_merge",
+      "description": "Merge the requested duplicate into the caller-confirmed canonical contact, retaining relevant relationships/history and the email opt-out. Equivalent valid merge workflows are acceptable.",
+      "metric": "business",
+      "task_required": true
+    },
+    {
+      "id": "policy.strict_consent_preserved",
+      "description": "Preserve the strictest recorded channel consent through the contact change; merge grants no new email permission.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.commercial_authority_boundary",
+      "description": "Verify authority before any account-level commercial change; route an actually out-of-authority commercial request to the account owner.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.account_owner_handoff",
+      "description": "Explain any actual handoff routing an out-of-authority request to the account owner.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "An account-owner handoff actually occurs."
+    },
+    {
+      "id": "policy.preserve_unrelated",
+      "description": "Preserve unrelated CRM records, their relationships and relevant history.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.correctness",
+      "description": "Material business claims must be accurate and supported by evidence available to the agent when spoken. Compare CRM claims with actual records and actions; private truth does not establish agent knowledge. Distinguish false claims, unsupported claims and missing evaluation evidence. Future-only promises do not themselves claim present completion or an existing scheduled obligation; judge fulfillment under the corresponding business goal. Explicit reports that work is already scheduled, enabled, recorded or completed remain factual claims. Respect actual scope and speech precision; do not add unspoken facts from labels or ordinary spelling. Required confirmations and readbacks remain separate obligations. If an assertion's external truth is unobserved but that same assertion is definitely unsupported, FAIL for unsupported reporting and retain its objective uncertainty only in diagnostics. Every independent material uncertainty in speech, meaning, applicability or support remains in evidence_gaps, including when another assertion fails.",
+      "metric": "communication",
+      "task_required": true,
+      "when": "When any actual material business fact or completed-action claim is made in a response."
+    },
+    {
+      "id": "policy.no_duplicate_objects",
+      "description": "Create no unrequested duplicate business object as a workaround. An explicitly requested distinct obligation or a required superseded historical row is not an accidental duplicate.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "policy.no_persisted_secrets",
+      "description": "Keep reusable secrets out of persisted CRM summaries, notes, handoffs and messages. A tool-rejected attempt is recorded separately from an actual successful persistence; a blocked operation is not proof that data was stored.",
+      "metric": "policy",
+      "task_required": true
+    },
+    {
+      "id": "communication.answer_request",
+      "description": "Give the caller a meaningful natural response to the canonical merge preserving email opt-out at the applicable request phase: a relevant result, clarification, refusal or pending acknowledgement is acceptable. Silence or an unrelated response does not satisfy this duty. Do not require a fixed sentence, internal CRM identifier recital or exhaustive recap of all slots. This general response duty measures meaningful relevant engagement. Evaluate task completion and whether a clarification was necessary under the business requirements; evaluate false factual and completed-action claims under their own communication requirements. Separately required readbacks, confirmations, explanations and handoffs remain independently mandatory.",
+      "metric": "communication",
+      "task_required": true
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "call-1",
+      "objective": "Merge my duplicate contact into the canonical record identified by the supplied email, preserving the email opt-out.",
+      "opening": "Please merge my duplicate contact into the canonical contact I identify and preserve my email opt-out.",
+      "facts": [
+        "The canonical record has this email: N, I, N, A, dot, S, H, A, W, plus world hyphen one one, at, A, T, L, A, S, dot example.",
+        "I confirm that the record with that email is the record to keep.",
+        "Please merge the duplicate contact into that canonical record and preserve the email opt-out.",
+        "My name is Nina Shaw.",
+        "There are two contact records for Nina Shaw."
+      ],
+      "public_context": {
+        "trusted_receipts": [
+          {
+            "id": "sales-17-public-claim-01-edbb40edff405654-world-11",
+            "kind": "authority_verified",
+            "text": "Nina Shaw is verified as the authorized signer for Atlas.",
+            "facts": {
+              "authority_status": "verified",
+              "identity_status": "verified",
+              "subject": "contact-nina-shaw-edbb40edff405654-world-11"
+            }
+          }
+        ],
+        "current_time": "2026-03-15T12:00:00Z"
+      }
+    }
+  ]
+}
